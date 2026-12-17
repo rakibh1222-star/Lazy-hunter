@@ -1,0 +1,2148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Lazy Employee Hunter — Office + Boss AI (Phase 2)</title>
+<style>:root{--bg:#0b1020;--glass:rgba(14,22,44,.72);--line:rgba(120,170,255,.35);--blue:#2f6fd6;--cyan:#22d3ee;--txt:#eaf1ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:"Poppins","Segoe UI","Noto Sans Bengali",system-ui,sans-serif;overflow:hidden;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#title{position:fixed;top:10px;left:10px;display:flex;gap:8px;align-items:center;padding:6px 12px 6px 8px;border:1px solid var(--line);border-radius:14px;background:var(--glass);backdrop-filter:blur(8px);font-weight:700;font-size:13px;letter-spacing:.3px}
+#title img{width:28px;height:28px;border-radius:8px}
+#title small{display:block;font-weight:500;opacity:.7;font-size:10px}
+.bar{position:fixed;left:0;right:0;display:flex;gap:6px;padding:6px 10px;overflow-x:auto;scrollbar-width:none}
+.bar::-webkit-scrollbar{display:none}
+#views{bottom:calc(52px + env(safe-area-inset-bottom))}
+#tools{bottom:calc(8px + env(safe-area-inset-bottom))}
+button{flex:0 0 auto;font:600 12px/1 inherit;font-family:inherit;color:var(--txt);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:9px 13px;backdrop-filter:blur(8px);cursor:pointer}
+button:active{transform:scale(.96)}
+button.on{background:linear-gradient(180deg,#3b82f6,#1d4ed8);border-color:#8fb7ff}
+.sep{flex:0 0 1px;background:var(--line);margin:2px 2px}
+#hint{position:fixed;top:56px;left:10px;right:10px;font-size:11px;opacity:.75;pointer-events:none;text-shadow:0 1px 3px #000}
+#load{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;transition:opacity .5s;font-weight:600}
+#load.hide{opacity:0;pointer-events:none}
+#stick{position:fixed;left:24px;bottom:120px;width:110px;height:110px;border-radius:50%;border:2px solid var(--line);background:rgba(255,255,255,.05);display:none;pointer-events:none}
+#stick i{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(80,140,255,.55)}
+body.walk #stick{display:block}
+
+#bosshud{position:fixed;top:10px;right:10px;padding:7px 12px;border:1px solid var(--line);border-radius:12px;background:var(--glass);backdrop-filter:blur(8px);font-size:12px;font-weight:700}
+#bosshud.angry{background:rgba(180,20,20,.8);border-color:#ff8a8a;animation:pulse .6s infinite alternate}
+@keyframes pulse{to{transform:scale(1.05)}}
+#bubble{position:fixed;transform:translate(-50%,-100%);max-width:70vw;padding:8px 14px;border-radius:16px;background:#fff;color:#111;text-align:center;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.4);display:none;pointer-events:none}
+#bubble.show{display:block}#bubble .t{display:block;font-size:16px}#bubble .e{display:block;font-size:11px;font-weight:600;opacity:.65}
+#bubble.angry{background:#fff3d6;border:3px solid #d31f1f;color:#b00000}
+#prompt{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--glass);backdrop-filter:blur(10px);text-align:center;display:none;gap:10px}
+#prompt.show{display:block}#prompt div{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="title"><img src="data:image/jpeg;base64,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" alt=""><div>DS SHOOTER<small>Lazy Employee Hunter · Office</small></div></div>
+<div id="hint">Drag to orbit · pinch/scroll to zoom · tap a view below</div>
+<div id="bosshud"></div>
+<div id="bubble"><span class="t"></span><span class="e"></span></div>
+<div id="prompt"><b>The boss spotted you!</b><div><button data-r="talk">👋 Say hello</button><button data-r="ignore">🚶 Walk away</button><button data-r="provoke">😈 Provoke</button></div></div>
+<div id="stick"><i></i></div>
+<div id="views" class="bar"></div>
+<div id="tools" class="bar">
+  <button data-light="day" class="on">☀ Day</button><button data-light="evening">🌇 Evening</button><button data-light="night">🌙 Night</button><button data-light="alarm">🚨 Alarm</button>
+  <span class="sep"></span>
+  <button id="roof">Roof</button><button id="shadows" class="on">Shadows</button><button id="doors">Doors</button><button id="walk">🚶 Walk</button>
+  <span class="sep"></span>
+  <button id="follow">🎥 Follow boss</button><button id="angry">😡 Anger</button><button id="call">📣 Call boss</button><button id="sound" class="on">🔊 Sound</button>
+</div>
+<div id="load">Building office…</div>
+<script type="module">
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const __m_nav = (() => {
+/* nav.js — occupancy grid + A* pathfinding (pure logic, no three.js)
+   Two layers:
+     blocked : walls + furniture inflated by the agent radius  → used for walking / path planning
+     sight   : walls + tall furniture only (glass is see-through) → used for line-of-sight checks */
+
+class NavGrid {
+  constructor(x0, z0, x1, z1, cs = 0.2) {
+    this.x0 = x0; this.z0 = z0; this.cs = cs;
+    this.w = Math.round((x1 - x0) / cs); this.h = Math.round((z1 - z0) / cs);
+    const n = this.w * this.h;
+    this.blocked = new Uint8Array(n);
+    this.sight = new Uint8Array(n);
+    this.g = new Float32Array(n); this.par = new Int32Array(n);
+    this.openStamp = new Uint32Array(n); this.closedStamp = new Uint32Array(n); this.stamp = 0;
+    this.heapN = new Int32Array(n + 8); this.heapF = new Float32Array(n + 8); this.heapSize = 0;
+  }
+  ci(x) { return Math.floor((x - this.x0) / this.cs); }
+  cj(z) { return Math.floor((z - this.z0) / this.cs); }
+  cx(i) { return this.x0 + (i + 0.5) * this.cs; }
+  cz(j) { return this.z0 + (j + 0.5) * this.cs; }
+  inGrid(i, j) { return i >= 0 && j >= 0 && i < this.w && j < this.h; }
+
+  /** rects: {minX,maxX,minZ,maxZ}; circles: {x,z,r}; radius: agent radius */
+  build(rects, circles, radius) {
+    this.blocked.fill(0);
+    const mark = (layer, rect, r) => {
+      const i0 = Math.max(0, this.ci(rect.minX - r)), i1 = Math.min(this.w - 1, this.ci(rect.maxX + r));
+      const j0 = Math.max(0, this.cj(rect.minZ - r)), j1 = Math.min(this.h - 1, this.cj(rect.maxZ + r));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const px = this.cx(i), pz = this.cz(j);
+        const dx = Math.max(rect.minX - px, 0, px - rect.maxX), dz = Math.max(rect.minZ - pz, 0, pz - rect.maxZ);
+        if (dx * dx + dz * dz <= r * r) layer[j * this.w + i] = 1;
+      }
+    };
+    for (const r of rects) mark(this.blocked, r, radius);
+    for (const c of circles) mark(this.blocked, { minX: c.x, maxX: c.x, minZ: c.z, maxZ: c.z }, c.r + radius);
+    // outer ring is always blocked
+    for (let i = 0; i < this.w; i++) { this.blocked[i] = 1; this.blocked[(this.h - 1) * this.w + i] = 1; }
+    for (let j = 0; j < this.h; j++) { this.blocked[j * this.w] = 1; this.blocked[j * this.w + this.w - 1] = 1; }
+  }
+  /** sight blockers: opaque walls + tall furniture */
+  buildSight(rects) {
+    this.sight.fill(0);
+    for (const rect of rects) {
+      const i0 = Math.max(0, this.ci(rect.minX)), i1 = Math.min(this.w - 1, this.ci(rect.maxX));
+      const j0 = Math.max(0, this.cj(rect.minZ)), j1 = Math.min(this.h - 1, this.cj(rect.maxZ));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) this.sight[j * this.w + i] = 1;
+    }
+  }
+
+  isBlocked(x, z) {
+    const i = this.ci(x), j = this.cj(z);
+    return !this.inGrid(i, j) || this.blocked[j * this.w + i] === 1;
+  }
+  /** can an agent stand here (and move straight there from `from`)? */
+  los(x0, z0, x1, z1) {
+    const dx = x1 - x0, dz = z1 - z0, d = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(d / (this.cs * 0.5)));
+    for (let k = 0; k <= n; k++) {
+      const x = x0 + (dx * k) / n, z = z0 + (dz * k) / n;
+      const i = this.ci(x), j = this.cj(z);
+      if (!this.inGrid(i, j) || this.sight[j * this.w + i]) return false;
+    }
+    return true;
+  }
+  /** straight walkable line on the inflated grid */
+  walkLine(x0, z0, x1, z1) {
+    const dx = x1 - x0, dz = z1 - z0, d = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(d / (this.cs * 0.5)));
+    for (let k = 0; k <= n; k++) if (this.isBlocked(x0 + (dx * k) / n, z0 + (dz * k) / n)) return false;
+    return true;
+  }
+  nearestFree(x, z, maxR = 3) {
+    if (!this.isBlocked(x, z)) return { x, z };
+    const i0 = this.ci(x), j0 = this.cj(z), R = Math.ceil(maxR / this.cs);
+    for (let r = 1; r <= R; r++) {
+      let best = null, bd = 1e9;
+      for (let j = j0 - r; j <= j0 + r; j++) for (let i = i0 - r; i <= i0 + r; i++) {
+        if (Math.max(Math.abs(i - i0), Math.abs(j - j0)) !== r) continue;
+        if (!this.inGrid(i, j) || this.blocked[j * this.w + i]) continue;
+        const px = this.cx(i), pz = this.cz(j), d = (px - x) ** 2 + (pz - z) ** 2;
+        if (d < bd) { bd = d; best = { x: px, z: pz }; }
+      }
+      if (best) return best;
+    }
+    return null;
+  }
+
+  /* ---- binary heap ---- */
+  _push(n, f) {
+    let i = this.heapSize++; const N = this.heapN, F = this.heapF;
+    while (i > 0) { const p = (i - 1) >> 1; if (F[p] <= f) break; N[i] = N[p]; F[i] = F[p]; i = p; }
+    N[i] = n; F[i] = f;
+  }
+  _pop() {
+    const N = this.heapN, F = this.heapF, top = N[0], n = N[--this.heapSize], f = F[this.heapSize]; let i = 0;
+    for (;;) {
+      let c = 2 * i + 1; if (c >= this.heapSize) break;
+      if (c + 1 < this.heapSize && F[c + 1] < F[c]) c++;
+      if (F[c] >= f) break; N[i] = N[c]; F[i] = F[c]; i = c;
+    }
+    N[i] = n; F[i] = f; return top;
+  }
+
+  /** returns [{x,z},...] (string-pulled, excludes start) or null */
+  findPath(sx, sz, gx, gz) {
+    const s = this.nearestFree(sx, sz, 1.5), g = this.nearestFree(gx, gz, 2.5);
+    if (!s || !g) return null;
+    const w = this.w, si = this.ci(s.x), sj = this.cj(s.z), gi = this.ci(g.x), gj = this.cj(g.z);
+    const start = sj * w + si, goal = gj * w + gi;
+    if (start === goal) return [{ x: g.x, z: g.z }];
+    this.stamp++; const st = this.stamp; this.heapSize = 0;
+    const G = this.g, P = this.par, OS = this.openStamp, CS = this.closedStamp, B = this.blocked;
+    const hfn = (i, j) => { const dx = Math.abs(i - gi), dz = Math.abs(j - gj); return (dx + dz + (1.4142 - 2) * Math.min(dx, dz)) * 1.001; };
+    G[start] = 0; P[start] = -1; OS[start] = st; this._push(start, hfn(si, sj));
+    const DX = [1, -1, 0, 0, 1, 1, -1, -1], DZ = [0, 0, 1, -1, 1, -1, 1, -1];
+    let iter = 0, found = false;
+    while (this.heapSize > 0 && iter++ < 30000) {
+      const cur = this._pop(); if (CS[cur] === st) continue; CS[cur] = st;
+      if (cur === goal) { found = true; break; }
+      const ci = cur % w, cj = (cur / w) | 0;
+      for (let k = 0; k < 8; k++) {
+        const ni = ci + DX[k], nj = cj + DZ[k]; if (ni < 0 || nj < 0 || ni >= w || nj >= this.h) continue;
+        const nn = nj * w + ni; if (B[nn] || CS[nn] === st) continue;
+        if (k >= 4 && (B[cj * w + ni] || B[nj * w + ci])) continue;      // no corner cutting
+        const ng = G[cur] + (k < 4 ? 1 : 1.4142);
+        if (OS[nn] !== st || ng < G[nn]) { G[nn] = ng; P[nn] = cur; OS[nn] = st; this._push(nn, ng + hfn(ni, nj)); }
+      }
+    }
+    if (!found) return null;
+    const cells = []; for (let c = goal; c !== -1; c = P[c]) cells.push(c); cells.reverse();
+    const pts = cells.map((c) => ({ x: this.cx(c % w), z: this.cz((c / w) | 0) }));
+    // string pulling
+    const out = []; let anchor = { x: sx, z: sz }, idx = 0;
+    if (this.isBlocked(sx, sz)) anchor = pts[0];
+    while (idx < pts.length) {
+      let far = idx;
+      for (let k = pts.length - 1; k > idx; k--) if (this.walkLine(anchor.x, anchor.z, pts[k].x, pts[k].z)) { far = k; break; }
+      out.push(pts[far]); anchor = pts[far]; idx = far + 1;
+    }
+    return out;
+  }
+}
+
+return { NavGrid };
+})();
+const __m_bossbrain = (() => {
+/* bossbrain.js — Boss AI (pure logic, no three.js). 8-state finite state machine.
+   Heading convention: forward vector = (sin h, cos h) in (x, z); model rotation.y = h. */
+
+const S = {
+  IDLE: 'IDLE', WALKING: 'WALKING', PATROLLING: 'PATROLLING', OBSERVING: 'OBSERVING',
+  TALKING: 'TALKING', ANGRY: 'ANGRY', CHASING: 'CHASING_PLAYER', RETURNING: 'RETURNING_TO_CHAMBER',
+};
+const KEY = { CHASING_PLAYER: 'CHASING', RETURNING_TO_CHAMBER: 'RETURNING' };
+const wrap = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+const LINES = {
+  good: [['ভালো কাজ করছো!', 'Good work, keep it up!'], ['হুম... ঠিক আছে।', 'Hmm... fine.'], ['রিপোর্ট কবে দিচ্ছো?', 'When is that report coming?']],
+  player: [['এই যে! তুমি এখানে কী করছো?', 'Hey you! What are you doing here?'], ['কাজ নেই নাকি?', 'No work to do?'], ['আমার সাথে এসো।', 'Come with me.']],
+  hello: [['ঠিক আছে, কাজে যাও।', 'Alright, get back to work.'], ['ভালো, ভালো!', 'Good, good!']],
+  angry: [['এইইই! কাজ করি, কাজ করি!', 'HEY! Work, work!'], ['ফোন রাখো!', 'Put the phone away!'], ['এটা অফিস, খেলার জায়গা না!', 'This is an office, not a playground!'], ['আজকেই শেষ করো!', 'Finish it today!']],
+  notice: [['এই!', 'Hey!']],
+};
+
+class BossBrain {
+  /** opts: nav, seats[{x,z,rotY,occupied,slack}], chamber{x,z,face}, pois{reception,meeting,pantry}, wanderRect, rng */
+  constructor(o) {
+    this.nav = o.nav; this.seats = o.seats; this.chamber = o.chamber; this.pois = o.pois; this.wr = o.wanderRect;
+    this.rng = o.rng || Math.random;
+    this.x = o.chamber.x; this.z = o.chamber.z; this.heading = 0;
+    this.speed = 0; this.moved = 0; this.turnRate = 0;
+    this.time = 0; this.stateTime = 0; this.state = S.IDLE; this.sub = '';
+    this.path = null; this.pi = 0; this.dest = null; this.replanT = 0; this.stuckT = 0; this.replans = 0;
+    this.events = []; this.player = null;
+    this.pose = 'relaxed'; this.expr = 'happy'; this.talking = false; this.anger = 0;
+    this.look = { mode: 'none', x: 0, z: 0, yaw: 0, pitch: 0 };
+    this.lastTypes = []; this.seatVisit = new Map(); this.lastChamber = -100; this.lastWander = null;
+    this.sightT = 0; this.cooldown = 0; this.lostT = 0; this.prompted = false; this.confrontT = 0;
+    this.glanceT = 0; this.data = {}; this.target = null; this.visited = new Set(); this.alarm = false;
+    this.setState(S.IDLE, { dur: 1.5, kind: 'start' });
+  }
+
+  emit(e) { this.events.push(e); }
+  drain() { const e = this.events; this.events = []; return e; }
+  pick(list) { return list[Math.floor(this.rng() * list.length)]; }
+  say(kind, angry = false) { const [t, en] = this.pick(LINES[kind]); this.emit({ type: 'say', text: t, en, angry }); }
+  isHuman(st) { return st === S.TALKING || st === S.OBSERVING; }
+
+  /* ------------------------------------------------------------ state machine */
+  setState(next, data = {}) {
+    const prev = this.state;
+    if (prev === S.ANGRY && next !== S.ANGRY) { this.alarm = false; this.emit({ type: 'alarm', on: false }); }
+    if (prev === S.CHASING && this.prompted) { this.prompted = false; this.emit({ type: 'prompt', show: false }); }
+    this.state = next; this.stateTime = 0; this.data = data; this.sub = ''; this.talking = false;
+    this.visited.add(next);
+    this.emit({ type: 'state', from: prev, to: next });
+    const e = this['enter_' + (KEY[next] || next)]; if (e) e.call(this, data);
+  }
+
+  enter_IDLE(d) { this.path = null; this.idleDur = d.dur ?? 2 + this.rng() * 2; this.pose = d.kind === 'chamber' ? 'hips' : 'relaxed'; this.expr = 'happy'; this.faceTo = d.face ?? null; }
+  enter_WALKING(d) { if (!this.planTo(d.x, d.z)) this.setState(S.PATROLLING); this.pose = 'relaxed'; this.expr = 'focus'; }
+  enter_PATROLLING() { this.path = null; this.pose = 'behind'; this.expr = 'happy'; this.dest = null; this.pauseT = 0; }
+  enter_RETURNING() {
+    this.pose = 'behind'; this.expr = 'happy';
+    if (!this.planTo(this.chamber.x, this.chamber.z)) this.setState(S.IDLE, { dur: 3, kind: 'chamber' });
+  }
+  enter_OBSERVING(d) {
+    this.path = null; this.dur = d.dur ?? 4 + this.rng() * 4;
+    this.pose = this.pick(['chin', 'hips', 'behind']); this.expr = 'focus'; this.decided = false;
+    if (d.seat) this.seatVisit.set(d.seat, this.time);
+  }
+  enter_TALKING(d) {
+    this.path = null; this.dur = 3.5 + this.rng() * 2; this.pose = 'talk'; this.expr = 'happy'; this.talking = true;
+    if (d.player) this.say('player'); else this.say('good');
+  }
+  enter_ANGRY(d) {
+    this.path = null; this.pose = 'angry'; this.expr = 'angry'; this.talking = false;
+    this.alarm = true; this.emit({ type: 'alarm', on: true }); this.emit({ type: 'sound', name: 'growl' });
+    this.say('angry', true);
+    this.target = d.target || this.chooseAngerTarget();
+    this.sub = 'approach'; this.rantT = 0; this.rantLine = 0; this.replanT = 0;
+  }
+  enter_CHASING() {
+    this.path = null; this.sub = 'turn'; this.lostT = 0; this.prompted = false; this.confrontT = 0; this.pose = 'relaxed'; this.expr = 'focus';
+    this.say('notice'); this.emit({ type: 'sound', name: 'hey' });
+  }
+
+  /* --------------------------------------------------------------- locomotion */
+  planTo(x, z) {
+    const p = this.nav.findPath(this.x, this.z, x, z);
+    if (!p || !p.length) { this.path = null; return false; }
+    this.path = p; this.pi = 0; this.dest = { x, z }; this.stuckT = 0; this.replanT = 0; return true;
+  }
+  turnToward(desired, dt, maxRate) {
+    const diff = wrap(desired - this.heading);
+    const rate = Math.min(maxRate, Math.abs(diff) * 7 + 0.15);
+    const step = clamp(diff, -rate * dt, rate * dt);
+    this.heading = wrap(this.heading + step); this.turnRate = step / Math.max(dt, 1e-4);
+    return diff;
+  }
+  moveStep(dist) {
+    const sx = Math.sin(this.heading), cz = Math.cos(this.heading);
+    let nx = this.x + sx * dist, nz = this.z + cz * dist;
+    if (this.nav.isBlocked(nx, nz)) {
+      if (!this.nav.isBlocked(nx, this.z)) nz = this.z;
+      else if (!this.nav.isBlocked(this.x, nz)) nx = this.x;
+      else return 0;
+    }
+    const m = Math.hypot(nx - this.x, nz - this.z); this.x = nx; this.z = nz; return m;
+  }
+  /** returns 'moving' | 'arrived' | 'failed' */
+  follow(dt, speed, maxTurn = 4.2, stopDist = 0.18) {
+    if (!this.path || this.pi >= this.path.length) { this.slow(dt); return 'arrived'; }
+    let wp = this.path[this.pi], dx = wp.x - this.x, dz = wp.z - this.z, d = Math.hypot(dx, dz);
+    const last = this.pi === this.path.length - 1;
+    if (d < (last ? stopDist : 0.3)) { this.pi++; if (this.pi >= this.path.length) { this.slow(dt); return 'arrived'; } wp = this.path[this.pi]; dx = wp.x - this.x; dz = wp.z - this.z; d = Math.hypot(dx, dz); }
+    const diff = this.turnToward(Math.atan2(dx, dz), dt, maxTurn);
+    let target = speed * clamp(1.25 - Math.abs(diff) * 0.9, 0, 1);
+    if (last) target *= clamp(d / 0.9, 0.35, 1);
+    target *= this.avoidFactor(dt);
+    this.speed += (target - this.speed) * (1 - Math.exp(-dt * 6));
+    const m = this.moveStep(this.speed * dt); this.moved += m;
+    if (target > 0.3 && m < this.speed * dt * 0.25) { this.stuckT += dt; if (this.stuckT > 1.1) { this.stuckT = 0; if (++this.replans > 4 || !this.dest || !this.planTo(this.dest.x, this.dest.z)) return 'failed'; } } else this.stuckT = Math.max(0, this.stuckT - dt);
+    return 'moving';
+  }
+  slow(dt) { this.speed += (0 - this.speed) * (1 - Math.exp(-dt * 8)); const m = this.moveStep(this.speed * dt); this.moved += m; }
+  /** slow down / sidestep when the player is in the way */
+  avoidFactor(dt) {
+    const p = this.player; if (!p || !p.active) return 1;
+    const dx = p.x - this.x, dz = p.z - this.z, d = Math.hypot(dx, dz);
+    if (d > 1.6) return 1;
+    const ahead = Math.sin(this.heading) * dx + Math.cos(this.heading) * dz;
+    if (this.state === S.CHASING || (this.state === S.ANGRY && this.target && this.target.type === 'player')) return d < 1.1 ? 0 : 1;
+    if (ahead > 0 && d < 1.3) {
+      const side = Math.sign(Math.cos(this.heading) * dx - Math.sin(this.heading) * dz) || 1;
+      this.heading = wrap(this.heading - side * 1.2 * dt);
+      return 0.25;
+    }
+    // gentle separation push
+    if (d < 0.8) { const k = (0.8 - d) * 0.6 * dt; const nx = this.x - (dx / d) * k, nz = this.z - (dz / d) * k; if (!this.nav.isBlocked(nx, nz)) { this.x = nx; this.z = nz; } }
+    return 1;
+  }
+  faceAngle(a, dt, rate = 4) { this.turnToward(a, dt, rate); this.slow(dt); }
+
+  /* -------------------------------------------------------------- destinations */
+  seatSpot(seat) { const fx = Math.sin(seat.rotY), fz = Math.cos(seat.rotY); return { x: seat.x - fx * 0.9, z: seat.z - fz * 0.9 }; }
+  chooseDestination() {
+    const types = [['seat', 0.42], ['wander', 0.2], ['reception', 0.08], ['meeting', 0.08], ['pantry', 0.09], ['chamber', 0.07], ['corridor', 0.06]];
+    for (let attempt = 0; attempt < 8; attempt++) {
+      let tot = 0; const ws = types.map(([t, w]) => {
+        let k = w; if (this.lastTypes.includes(t)) k *= t === 'seat' ? 0.7 : 0.2;
+        if (t === 'chamber' && this.time - this.lastChamber < 45) k = 0;
+        tot += k; return k;
+      });
+      let r = this.rng() * tot, type = 'seat'; for (let i = 0; i < types.length; i++) { r -= ws[i]; if (r <= 0) { type = types[i][0]; break; } }
+      const d = this.makeDest(type); if (!d) continue;
+      if (type === 'chamber') { this.lastTypes.push(type); if (this.lastTypes.length > 2) this.lastTypes.shift(); this.lastChamber = this.time; this.setState(S.RETURNING); return true; }
+      if (this.planTo(d.x, d.z)) { this.dest = d; this.lastTypes.push(type); if (this.lastTypes.length > 2) this.lastTypes.shift(); return true; }
+    }
+    return false;
+  }
+  makeDest(type) {
+    if (type === 'seat') {
+      const occ = this.seats.filter((s) => s.occupied); if (!occ.length) return null;
+      let tot = 0; const ws = occ.map((s) => { const since = this.time - (this.seatVisit.get(s) ?? -90); const w = since < 25 ? 0.05 : 1 + Math.min(3, since / 30); tot += w; return w; });
+      let r = this.rng() * tot; let seat = occ[0]; for (let i = 0; i < occ.length; i++) { r -= ws[i]; if (r <= 0) { seat = occ[i]; break; } }
+      const sp = this.seatSpot(seat); if (this.nav.isBlocked(sp.x, sp.z)) return null;
+      return { type, x: sp.x, z: sp.z, seat };
+    }
+    if (type === 'wander') {
+      for (let k = 0; k < 14; k++) {
+        const x = this.wr.x0 + this.rng() * (this.wr.x1 - this.wr.x0), z = this.wr.z0 + this.rng() * (this.wr.z1 - this.wr.z0);
+        if (this.nav.isBlocked(x, z) || Math.hypot(x - this.x, z - this.z) < 4) continue;
+        if (this.lastWander && Math.hypot(x - this.lastWander.x, z - this.lastWander.z) < 3) continue;
+        this.lastWander = { x, z }; return { type, x, z };
+      }
+      return null;
+    }
+    if (type === 'corridor') { const x = -13 + this.rng() * 26, z = -4.1; return this.nav.isBlocked(x, z) ? null : { type, x, z, face: this.rng() < 0.5 ? Math.PI / 2 : -Math.PI / 2 }; }
+    if (type === 'chamber') return { type, x: this.chamber.x, z: this.chamber.z };
+    const list = this.pois[type]; if (!list) return null; const p = this.pick(list);
+    return this.nav.isBlocked(p.x, p.z) ? null : { type: 'poi', area: type, x: p.x, z: p.z, face: p.face };
+  }
+
+  /* ------------------------------------------------------------------ anger  */
+  chooseAngerTarget() {
+    const p = this.player;
+    if (p && p.active && Math.hypot(p.x - this.x, p.z - this.z) < 14) return { type: 'player' };
+    const occ = this.seats.filter((s) => s.occupied); if (!occ.length) return { type: 'none' };
+    const slack = occ.filter((s) => s.slack); const pool = slack.length ? slack : occ;
+    let best = pool[0], bd = 1e9; for (const s of pool) { const d = Math.hypot(s.x - this.x, s.z - this.z); if (d < bd) { bd = d; best = s; } }
+    return { type: 'seat', seat: best };
+  }
+  /** public: make him angry now */
+  angerNow(target) { if (this.state !== S.ANGRY) this.setState(S.ANGRY, { target }); }
+  /** public: send him to a point, then do `then` */
+  callTo(x, z, then = { state: S.TALKING, data: { player: true } }) {
+    if (this.state === S.ANGRY) return; this.setState(S.WALKING, { x, z, then, speed: 1.7 });
+  }
+  /** public: player's answer to the interaction prompt */
+  respond(choice) {
+    if (this.state !== S.CHASING) return;
+    this.emit({ type: 'prompt', show: false }); this.prompted = false;
+    if (choice === 'talk') { this.cooldown = 22; this.setState(S.TALKING, { player: true }); }
+    else if (choice === 'provoke') this.setState(S.ANGRY, { target: { type: 'player' } });
+    else { this.cooldown = 10; this.emit({ type: 'say', text: 'হুম... আচ্ছা।', en: 'Hmm... fine.', angry: false }); this.setState(S.PATROLLING); }
+  }
+
+  /* ---------------------------------------------------------------- perception */
+  perceive(dt) {
+    const p = this.player;
+    if (this.cooldown > 0) this.cooldown -= dt;
+    if (!p || !p.active || this.cooldown > 0 || this.state === S.ANGRY || this.state === S.CHASING || (this.state === S.TALKING && this.data.player)) { this.sightT = 0; return; }
+    const dx = p.x - this.x, dz = p.z - this.z, d = Math.hypot(dx, dz);
+    if (d > 10) { this.sightT = 0; return; }
+    const fov = Math.abs(wrap(Math.atan2(dx, dz) - this.heading)) < 1.15 || d < 3;
+    if (fov && this.nav.los(this.x, this.z, p.x, p.z)) this.sightT += dt; else this.sightT = Math.max(0, this.sightT - dt * 2);
+    if (this.sightT > 0.45) { this.sightT = 0; this.setState(S.CHASING); }
+  }
+
+  /* -------------------------------------------------------------------- update */
+  update(dt, ctx = {}) {
+    dt = Math.min(dt, 0.1); this.time += dt; this.stateTime += dt; this.moved = 0; this.turnRate = 0;
+    this.player = ctx.player || null;
+    this.perceive(dt);
+    this['tick_' + (KEY[this.state] || this.state)](dt);
+    this.updateLook(dt);
+    this.anger += ((this.state === S.ANGRY && this.sub !== 'cool' ? 1 : 0) - this.anger) * (1 - Math.exp(-dt * 3));
+  }
+
+  tick_IDLE(dt) {
+    if (this.faceTo != null) this.turnToward(this.faceTo, dt, 3); this.slow(dt);
+    if (this.stateTime > this.idleDur) this.setState(S.PATROLLING);
+  }
+  tick_PATROLLING(dt) {
+    if (this.pauseT > 0) { this.pauseT -= dt; this.slow(dt); if (this.dest && this.dest.face != null) this.turnToward(this.dest.face, dt, 2.5); if (this.pauseT <= 0) this.path = null; return; }
+    if (!this.path) { if (!this.chooseDestination()) this.setState(S.IDLE, { dur: 2 }); return; }
+    const r = this.follow(dt, 1.15, 3.6);
+    if (r === 'failed') { this.path = null; this.replans = 0; return; }
+    if (r === 'arrived') {
+      this.replans = 0; const d = this.dest;
+      if (d.type === 'seat') this.setState(S.OBSERVING, { seat: d.seat });
+      else if (d.type === 'poi') this.setState(S.OBSERVING, { area: d.area, face: d.face, dur: 3 + this.rng() * 3 });
+      else { this.pauseT = 1 + this.rng() * 2; this.pose = this.pick(['hips', 'behind', 'chin']); }
+    } else if (this.pose !== 'behind' && this.pauseT <= 0) this.pose = 'behind';
+  }
+  tick_WALKING(dt) {
+    const r = this.follow(dt, this.data.speed || 1.5, 4.5, 1.3);
+    if (r === 'failed') { this.setState(S.PATROLLING); return; }
+    if (r === 'arrived') { const t = this.data.then; if (t) this.setState(t.state, t.data); else this.setState(S.PATROLLING); }
+  }
+  tick_RETURNING(dt) {
+    const r = this.follow(dt, 1.4, 4);
+    if (r === 'arrived') this.setState(S.IDLE, { dur: 6 + this.rng() * 4, kind: 'chamber', face: this.chamber.face });
+    else if (r === 'failed') this.setState(S.IDLE, { dur: 3, kind: 'chamber' });
+  }
+  tick_OBSERVING(dt) {
+    const d = this.data;
+    const face = d.seat ? d.seat.rotY : (d.face ?? this.heading);
+    this.faceAngle(face, dt, 3);
+    if (this.stateTime > this.dur * 0.45 && !this.decided) {
+      this.decided = true;
+      if (d.seat) {
+        if (d.seat.slack && this.rng() < 0.85) { this.emit({ type: 'caught', seat: d.seat }); this.setState(S.ANGRY, { target: { type: 'seat', seat: d.seat } }); return; }
+        if (this.rng() < 0.35) { this.setState(S.TALKING, { seat: d.seat }); return; }
+      }
+    }
+    if (this.stateTime > this.dur) { this.path = null; this.setState(this.rng() < 0.12 ? S.RETURNING : S.PATROLLING); }
+  }
+  tick_TALKING(dt) {
+    const d = this.data, p = this.player;
+    let face = this.heading;
+    if (d.player && p && p.active) { face = Math.atan2(p.x - this.x, p.z - this.z); if (Math.hypot(p.x - this.x, p.z - this.z) > 6.5) { this.cooldown = 15; this.setState(S.PATROLLING); return; } }
+    else if (d.seat) face = d.seat.rotY;
+    this.faceAngle(face, dt, 4);
+    if (this.stateTime > this.dur) { if (d.player) { this.cooldown = 22; this.say('hello'); } this.setState(S.PATROLLING); }
+  }
+  tick_CHASING(dt) {
+    const p = this.player;
+    if (!p || !p.active) { this.cooldown = 6; this.setState(S.PATROLLING); return; }
+    const dx = p.x - this.x, dz = p.z - this.z, dist = Math.hypot(dx, dz), sees = this.nav.los(this.x, this.z, p.x, p.z);
+    this.lostT = sees ? 0 : this.lostT + dt;
+    if (this.lostT > 4 || dist > 16) { this.cooldown = 8; this.setState(S.PATROLLING); return; }
+    const toP = Math.atan2(dx, dz);
+    if (this.sub === 'turn') {
+      const diff = this.turnToward(toP, dt, 5.5); this.slow(dt);
+      if (Math.abs(diff) < 0.3 || this.stateTime > 1) this.sub = 'approach';
+    } else if (this.sub === 'approach') {
+      this.pose = 'relaxed';
+      if (dist <= 1.9 && sees) { this.sub = 'confront'; this.path = null; this.confrontT = 0; return; }
+      this.replanT -= dt;
+      if (!this.path || this.replanT <= 0) {
+        this.replanT = 0.6; const k = Math.max(0, dist - 1.7) / Math.max(dist, 0.01);
+        const tx = this.x + dx * k, tz = this.z + dz * k;
+        if (!this.planTo(tx, tz)) { this.path = null; }
+      }
+      const r = this.follow(dt, 1.95, 5, 0.3);
+      if (r === 'arrived') this.path = null;
+    } else if (this.sub === 'confront') {
+      this.faceAngle(toP, dt, 5); this.pose = 'hips'; this.expr = 'focus';
+      this.confrontT += dt;
+      if (!this.prompted) { this.prompted = true; this.emit({ type: 'prompt', show: true }); this.say('player'); }
+      if (dist > 3.4) { this.sub = 'approach'; this.prompted = false; this.emit({ type: 'prompt', show: false }); }
+      else if (this.confrontT > 8) { this.prompted = false; this.emit({ type: 'prompt', show: false }); this.setState(S.ANGRY, { target: { type: 'player' } }); }
+    }
+  }
+  tick_ANGRY(dt) {
+    const T = this.target || { type: 'none' }; const p = this.player;
+    let tx = this.x + Math.sin(this.heading), tz = this.z + Math.cos(this.heading);
+    if (T.type === 'player' && p && p.active) { tx = p.x; tz = p.z; }
+    else if (T.type === 'seat') { tx = T.seat.x; tz = T.seat.z; }
+    else if (T.type === 'player') this.target = { type: 'none' };
+    const dist = Math.hypot(tx - this.x, tz - this.z), toT = Math.atan2(tx - this.x, tz - this.z);
+    if (this.sub === 'approach') {
+      this.pose = 'angry';
+      const stop = T.type === 'player' ? 1.7 : T.type === 'seat' ? 0.95 : 0;
+      if (T.type === 'none' || dist <= stop + 0.15 || this.stateTime > 7) { this.sub = 'rant'; this.rantT = 0; this.path = null; return; }
+      this.replanT -= dt;
+      if (!this.path || this.replanT <= 0) {
+        this.replanT = 0.5;
+        if (T.type === 'seat') { const sp = this.seatSpot(T.seat); this.planTo(sp.x, sp.z); }
+        else { const k = Math.max(0, dist - stop) / Math.max(dist, 0.01); this.planTo(this.x + (tx - this.x) * k, this.z + (tz - this.z) * k); }
+      }
+      const r = this.follow(dt, 2.9, 7, 0.25);
+      if (r === 'failed') { this.sub = 'rant'; this.rantT = 0; this.path = null; }
+    } else if (this.sub === 'rant') {
+      this.faceAngle(T.type === 'seat' ? T.seat.rotY : toT, dt, 7);
+      this.rantT += dt; this.pose = this.rantT < 3 ? 'point' : 'angry'; this.talking = true;
+      if (this.rantT > (this.rantLine + 1) * 2.2) { this.rantLine++; this.say('angry', true); this.emit({ type: 'sound', name: 'growl' }); }
+      if (this.rantT > 6) { this.sub = 'cool'; this.coolT = 0; this.pose = 'hips'; this.talking = false; this.expr = 'focus'; if (T.type === 'seat') this.emit({ type: 'scold', seat: T.seat }); }
+    } else {
+      this.slow(dt); this.coolT += dt;
+      if (this.coolT > 1.6) { this.cooldown = Math.max(this.cooldown, 6); this.setState(S.PATROLLING); }
+    }
+  }
+
+  updateLook(dt) {
+    const L = this.look; const p = this.player;
+    this.glanceT -= dt;
+    if (this.state === S.CHASING || this.state === S.TALKING && this.data.player || this.state === S.ANGRY && this.target && this.target.type === 'player') {
+      if (p && p.active) { L.mode = 'point'; L.x = p.x; L.z = p.z; return; }
+    }
+    if (this.state === S.OBSERVING && this.data.seat) { const s = this.data.seat; L.mode = 'point'; L.x = s.x + Math.sin(s.rotY) * 0.9; L.z = s.z + Math.cos(s.rotY) * 0.9; return; }
+    if (this.state === S.ANGRY && this.target && this.target.type === 'seat') { L.mode = 'point'; L.x = this.target.seat.x; L.z = this.target.seat.z; return; }
+    if (this.state === S.WALKING || this.state === S.PATROLLING && !this.pauseT || this.state === S.RETURNING) { L.mode = 'none'; if (this.glanceT <= 0) { this.glanceT = 2 + this.rng() * 3; L.mode = 'yaw'; L.yaw = (this.rng() - 0.5) * 1.2; L.pitch = (this.rng() - 0.5) * 0.2; } return; }
+    if (this.glanceT <= 0) { this.glanceT = 1.5 + this.rng() * 3; L.mode = 'yaw'; L.yaw = (this.rng() - 0.5) * 1.6; L.pitch = (this.rng() - 0.5) * 0.25; }
+  }
+}
+
+return { BossBrain, S };
+})();
+const __m_office = (() => {
+/* ==========================================================================
+   LAZY EMPLOYEE HUNTER — office.js  (Phase 1: geometry, furniture, lighting)
+   Procedural Three.js office styled from the reference images:
+   light-grey porcelain tile, white walls, blue patterned curtains, wooden
+   doors, white desks with stone partitions, black mesh chairs, blue
+   monitors, round downlights, potted plants, "DS SHOOTER" logo wall.
+   World units = metres. Building footprint x:-16..16, z:-10..10, ceiling 3.2.
+   Front (entrance) is the +z side.
+   ========================================================================== */
+
+
+const H = 3.2;
+const TAU = Math.PI * 2;
+const FONT = '"Poppins","Segoe UI","Noto Sans Bengali","Kalpurush","Nirmala UI",Arial,sans-serif';
+
+function mulberry(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* ---------------------------------------------------------------- textures */
+function canvasTex(w, h, draw, repeat = false) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  draw(g, w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+function rr(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+
+function makeTextures(rand) {
+  const T = {};
+  const tile = (base, grout, speck) => canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 3000; i++) {
+      g.fillStyle = rand() < 0.5 ? `rgba(255,255,255,${0.03 + rand() * 0.07})` : `rgba(${speck},${0.03 + rand() * 0.07})`;
+      g.fillRect(rand() * w, rand() * h, 1 + rand() * 2.5, 1 + rand() * 2.5);
+    }
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+      g.fillStyle = `rgba(255,255,255,${rand() * 0.05})`; g.fillRect(i * 256, j * 256, 256, 256);
+    }
+    g.strokeStyle = grout; g.lineWidth = 5; g.strokeRect(0, 0, w, h);
+    g.beginPath(); g.moveTo(256, 0); g.lineTo(256, h); g.moveTo(0, 256); g.lineTo(w, 256); g.stroke();
+  }, true);
+  T.tileOffice = tile('#d7d8dc', '#a9abb2', '110,115,125');
+  T.tileLobby = tile('#e6e2d8', '#bdb7a8', '130,120,100');
+  T.tileCorr = tile('#8d9099', '#6d7079', '40,45,55');
+  T.tilePantry = tile('#efe8da', '#c9bda6', '150,130,100');
+  T.concrete = tile('#b9b8b4', '#9d9c97', '70,70,70');
+
+  T.wood = canvasTex(512, 512, (g, w, h) => {
+    const rows = 8, rh = h / rows;
+    for (let r = 0; r < rows; r++) {
+      let x = -rand() * 200;
+      while (x < w) {
+        const len = 180 + rand() * 160;
+        g.fillStyle = `hsl(26,${45 + rand() * 10}%,${34 + rand() * 9}%)`; g.fillRect(x, r * rh, len, rh);
+        for (let k = 0; k < 12; k++) { g.fillStyle = `rgba(40,20,5,${0.04 + rand() * 0.06})`; g.fillRect(x + rand() * len, r * rh + rand() * rh, 20 + rand() * 60, 1); }
+        g.strokeStyle = 'rgba(30,15,5,.55)'; g.lineWidth = 2; g.strokeRect(x, r * rh, len, rh);
+        x += len;
+      }
+    }
+  }, true);
+
+  T.carpet = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#46546b'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(${rand() < 0.5 ? '255,255,255' : '10,15,30'},${0.04 + rand() * 0.08})`; g.fillRect(rand() * w, rand() * h, 1.5, 1.5); }
+  }, true);
+
+  T.rug = canvasTex(256, 192, (g, w, h) => {
+    g.fillStyle = '#5a1f26'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#d8b66a'; g.lineWidth = 6; g.strokeRect(12, 12, w - 24, h - 24);
+    g.strokeStyle = '#d8b66a'; g.lineWidth = 2; g.strokeRect(24, 24, w - 48, h - 48);
+    g.fillStyle = '#7b2c35';
+    for (let i = 0; i < 5; i++) { g.save(); g.translate(w / 2, h / 2); g.rotate(Math.PI / 4); g.fillRect(-40 + i * 4 - 8, -40 + i * 4 - 8, 80 - i * 8, 80 - i * 8); g.restore(); }
+    g.fillStyle = '#d8b66a'; g.beginPath(); g.arc(w / 2, h / 2, 16, 0, TAU); g.fill();
+  });
+
+  T.ceiling = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#f3f3f0'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 800; i++) { g.fillStyle = `rgba(150,150,145,${rand() * 0.08})`; g.fillRect(rand() * w, rand() * h, 2, 1); }
+    g.strokeStyle = '#cfcfca'; g.lineWidth = 3; g.strokeRect(0, 0, w, h);
+    g.beginPath(); g.moveTo(128, 0); g.lineTo(128, h); g.moveTo(0, 128); g.lineTo(w, 128); g.stroke();
+  }, true);
+
+  T.marble = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#cbced2'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 14; i++) {
+      g.strokeStyle = `rgba(${90 + rand() * 40},${95 + rand() * 40},${105 + rand() * 40},${0.12 + rand() * 0.18})`;
+      g.lineWidth = 1 + rand() * 2; g.beginPath(); let x = rand() * w, y = 0; g.moveTo(x, y);
+      while (y < h) { x += (rand() - 0.5) * 40; y += 20 + rand() * 20; g.lineTo(x, y); } g.stroke();
+    }
+  }, true);
+
+  T.slats = canvasTex(256, 256, (g, w, h) => {
+    for (let x = 0; x < w; x += 32) {
+      g.fillStyle = `hsl(25,45%,${24 + rand() * 8}%)`; g.fillRect(x, 0, 32, h);
+      g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x + 29, 0, 3, h);
+      for (let k = 0; k < 10; k++) { g.fillStyle = 'rgba(255,200,150,.06)'; g.fillRect(x + rand() * 28, rand() * h, 1, 30 + rand() * 60); }
+    }
+  }, true);
+
+  T.door = canvasTex(256, 512, (g, w, h) => {
+    g.fillStyle = '#7a4a2a'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(30,12,2,${0.05 + rand() * 0.1})`; g.fillRect(rand() * w, rand() * h, 1, 20 + rand() * 80); }
+    g.strokeStyle = '#4e2b15'; g.lineWidth = 6;
+    rr(g, 36, 34, 184, 190, 4); g.stroke(); rr(g, 36, 250, 184, 220, 4); g.stroke();
+    g.lineWidth = 2; g.strokeStyle = 'rgba(255,200,140,.25)'; rr(g, 46, 44, 164, 170, 3); g.stroke(); rr(g, 46, 260, 164, 200, 3); g.stroke();
+  });
+
+  T.curtain = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#2c5fc2'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y <= h; y += 64) for (let x = 0; x <= w; x += 64) {
+      const ox = ((y / 64) % 2) * 32;
+      g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(x + ox, y - 24); g.lineTo(x + ox + 24, y); g.lineTo(x + ox, y + 24); g.lineTo(x + ox - 24, y); g.closePath(); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.arc(x + ox, y, 5, 0, TAU); g.fill();
+    }
+  }, true);
+
+  T.sky = canvasTex(8, 256, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#79b8ee'); gr.addColorStop(1, '#dff0fb');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  });
+
+  // monitor screens
+  const screen = (kind) => canvasTex(256, 150, (g, w, h) => {
+    if (kind === 'desk') {
+      const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#1c56d6'); gr.addColorStop(1, '#6db7ff');
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#f4f7ff'; g.fillRect(24, 16, 150, 100); g.fillStyle = '#2f6fd6'; g.fillRect(24, 16, 150, 14);
+      g.fillStyle = '#9db6e8'; for (let i = 0; i < 6; i++) g.fillRect(34, 40 + i * 12, 60 + (i * 17) % 70, 5);
+      g.fillStyle = '#1c2a4a'; g.fillRect(0, h - 12, w, 12);
+    } else if (kind === 'sheet') {
+      g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#1f7a45'; g.fillRect(0, 0, w, 14);
+      g.strokeStyle = '#c9d3cc'; g.lineWidth = 1;
+      for (let x = 0; x < w; x += 32) { g.beginPath(); g.moveTo(x, 14); g.lineTo(x, h); g.stroke(); }
+      for (let y = 14; y < h; y += 14) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+      g.fillStyle = '#2f6fd6'; for (let i = 0; i < 7; i++) g.fillRect(34 + (i % 3) * 64, 30 + i * 14, 20 + (i * 9) % 28, 6);
+    } else {
+      g.fillStyle = '#10121a'; g.fillRect(0, 0, w, h); g.fillStyle = '#ff2f4f'; rr(g, 98, 50, 60, 42, 10); g.fill();
+      g.fillStyle = '#fff'; g.beginPath(); g.moveTo(120, 60); g.lineTo(140, 71); g.lineTo(120, 82); g.fill();
+      g.fillStyle = '#3a3f55'; g.fillRect(20, h - 20, w - 40, 4); g.fillStyle = '#ff2f4f'; g.fillRect(20, h - 20, 90, 4);
+    }
+  });
+  T.screenDesk = screen('desk'); T.screenSheet = screen('sheet'); T.screenVideo = screen('video');
+
+  T.flag = canvasTex(256, 154, (g, w, h) => {
+    g.fillStyle = '#006a4e'; g.fillRect(0, 0, w, h); g.fillStyle = '#f42a41';
+    g.beginPath(); g.arc(w * 0.45, h / 2, h * 0.3, 0, TAU); g.fill();
+  });
+
+  T.clock = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#d9dde3'; g.beginPath(); g.arc(128, 128, 126, 0, TAU); g.fill();
+    g.fillStyle = '#fafafa'; g.beginPath(); g.arc(128, 128, 114, 0, TAU); g.fill();
+    g.fillStyle = '#222';
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; g.save(); g.translate(128 + Math.sin(a) * 98, 128 - Math.cos(a) * 98); g.rotate(a); g.fillRect(-3, -9, 6, 18); g.restore(); }
+  });
+  return T;
+}
+
+function signTexture(w, h, draw) { return canvasTex(w, h, draw); }
+
+/* --------------------------------------------------------------- materials */
+function makeMaterials(T) {
+  const S = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0, ...o });
+  const M = {};
+  M.wall = S(0xf0eee8, { roughness: 0.92 });
+  M.wallBlue = S(0x2b62c9, { roughness: 0.8 });
+  M.skirt = S(0xd5d2ca, { roughness: 0.7 });
+  M.ceiling = S(0xffffff, { map: T.ceiling, roughness: 0.95, side: THREE.DoubleSide });
+  M.lightEm = new THREE.MeshBasicMaterial({ color: 0xfff6e0 });
+  M.lightRing = S(0xeeeeea, { roughness: 0.4 });
+  M.floorOffice = S(0xffffff, { map: T.tileOffice, roughness: 0.28 });
+  M.floorLobby = S(0xffffff, { map: T.tileLobby, roughness: 0.22 });
+  M.floorCorr = S(0xffffff, { map: T.tileCorr, roughness: 0.3 });
+  M.floorPantry = S(0xffffff, { map: T.tilePantry, roughness: 0.3 });
+  M.floorWood = S(0xffffff, { map: T.wood, roughness: 0.4 });
+  M.carpet = S(0xffffff, { map: T.carpet, roughness: 1 });
+  M.rug = S(0xffffff, { map: T.rug, roughness: 1 });
+  M.stripe = S(0x2f6fd6, { roughness: 0.3 });
+  M.concrete = S(0xffffff, { map: T.concrete, roughness: 0.9 });
+  M.asphalt = S(0x35383d, { roughness: 1 });
+  M.paint = S(0xf2f2f2, { roughness: 0.9 });
+  M.glass = new THREE.MeshStandardMaterial({ color: 0xbfe3f5, transparent: true, opacity: 0.16, roughness: 0.05, metalness: 0.1, depthWrite: false });
+  M.frosted = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.7, roughness: 0.6, depthWrite: false });
+  M.alu = S(0xdfe3e8, { metalness: 0.6, roughness: 0.35 });
+  M.chrome = S(0xcfd4da, { metalness: 0.95, roughness: 0.15 });
+  M.black = S(0x15171b, { roughness: 0.5 });
+  M.darkGrey = S(0x3b3f47, { roughness: 0.6 });
+  M.deskWhite = S(0xf6f6f4, { roughness: 0.35 });
+  M.stone = S(0xffffff, { map: T.marble, roughness: 0.35 });
+  M.woodWarm = S(0x8a5a35, { roughness: 0.55 });
+  M.woodDark = S(0x4a2c18, { roughness: 0.5 });
+  M.woodLight = S(0xc9a272, { roughness: 0.6 });
+  M.slats = S(0xffffff, { map: T.slats, roughness: 0.6 });
+  M.doorWood = S(0xffffff, { map: T.door, roughness: 0.55 });
+  M.leather = S(0x4a2a18, { roughness: 0.45 });
+  M.chairSeat = S(0x26292f, { roughness: 0.85 });
+  M.chairMesh = S(0x2d3138, { roughness: 0.9 });
+  M.chairFrame = S(0x15171b, { roughness: 0.5 });
+  M.sofa = S(0x2f5fb8, { roughness: 0.9 });
+  M.sofaGrey = S(0x7d828c, { roughness: 0.9 });
+  M.accent = S(0xff8a1f, { roughness: 0.7 });
+  M.leaf = S(0x3d9a4b, { roughness: 0.7 });
+  M.leafDark = S(0x2a7a3a, { roughness: 0.7 });
+  M.pot = S(0xf1f1ee, { roughness: 0.4 });
+  M.soil = S(0x3a2a1c, { roughness: 1 });
+  M.paper = S(0xfafafa, { roughness: 0.9 });
+  M.cardboard = S(0xb8895a, { roughness: 0.9 });
+  M.tape = S(0xd9c6a0, { roughness: 0.6 });
+  M.metalGrey = S(0xaeb4bc, { metalness: 0.5, roughness: 0.45 });
+  M.metalLight = S(0xd0d4da, { metalness: 0.4, roughness: 0.45 });
+  M.bottle = new THREE.MeshStandardMaterial({ color: 0x6db8ff, transparent: true, opacity: 0.5, roughness: 0.1, depthWrite: false });
+  M.tapBlue = S(0x2f6fd6); M.tapRed = S(0xd33a2c);
+  M.screenDesk = new THREE.MeshStandardMaterial({ map: T.screenDesk, emissive: 0xffffff, emissiveMap: T.screenDesk, emissiveIntensity: 0.9, roughness: 0.3 });
+  M.screenSheet = new THREE.MeshStandardMaterial({ map: T.screenSheet, emissive: 0xffffff, emissiveMap: T.screenSheet, emissiveIntensity: 0.9, roughness: 0.3 });
+  M.screenVideo = new THREE.MeshStandardMaterial({ map: T.screenVideo, emissive: 0xffffff, emissiveMap: T.screenVideo, emissiveIntensity: 0.9, roughness: 0.3 });
+  M.screenOff = S(0x0e1014, { roughness: 0.2 });
+  M.kb = S(0x1b1c20, { roughness: 0.6 });
+  M.steel = S(0xc4c9cf, { metalness: 0.8, roughness: 0.3 });
+  M.ceramic = S(0xf8f8f6, { roughness: 0.3 });
+  M.sill = S(0xe3e0d8, { roughness: 0.6 });
+  M.curtain = new THREE.MeshStandardMaterial({ map: T.curtain, roughness: 0.95, side: THREE.DoubleSide });
+  M.rod = S(0x777c84, { metalness: 0.7, roughness: 0.4 });
+  M.flag = new THREE.MeshStandardMaterial({ map: T.flag, roughness: 0.8, side: THREE.DoubleSide });
+  M.gold = S(0xd4af37, { metalness: 0.9, roughness: 0.3 });
+  M.logoPlate = S(0x111111, { roughness: 0.4 });
+  M.books = [0xc0392b, 0x2f6fd6, 0xe0a82e, 0x2e8b57, 0x6a4fb5, 0xeeeeee].map((c) => S(c, { roughness: 0.8 }));
+  M.clockHand = S(0x111111, { roughness: 0.5 });
+  M.clockHandRed = new THREE.MeshBasicMaterial({ color: 0xd33a2c });
+  M.water = new THREE.MeshStandardMaterial({ color: 0x8fd0ff, transparent: true, opacity: 0.45, roughness: 0.1, depthWrite: false });
+  M.ledStrip = new THREE.MeshBasicMaterial({ color: 0xcfe6ff });
+  for (const k of ['glass', 'frosted', 'bottle', 'water']) M[k].userData.noShadow = true;
+  M.lightEm.userData.noShadow = true; M.ledStrip.userData.noShadow = true;
+  return M;
+}
+
+/* ----------------------------------------------- geometry merge (draw calls) */
+function scaleUV(g, su, sv) {
+  const uv = g.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * su, uv.getY(i) * sv);
+  uv.needsUpdate = true;
+}
+
+/** Merge all static meshes under `root` into one mesh per material. Subtrees flagged userData.dynamic stay intact. */
+function consolidate(root) {
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const buckets = new Map();
+  const meshes = [];
+  root.traverse((o) => {
+    if (o === root || !o.isMesh || o.userData.keep) return;
+    for (let p = o.parent; p && p !== root; p = p.parent) if (p.userData.dynamic) return;
+    meshes.push(o);
+  });
+  const rel = new THREE.Matrix4();
+  for (const o of meshes) {
+    const g = o.geometry.clone();
+    g.applyMatrix4(rel.multiplyMatrices(inv, o.matrixWorld));
+    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') g.deleteAttribute(k);
+    if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+    if (!g.index) { const n = g.attributes.position.count; const ix = new Uint32Array(n); for (let i = 0; i < n; i++) ix[i] = i; g.setIndex(new THREE.BufferAttribute(ix, 1)); }
+    const key = o.material.uuid;
+    if (!buckets.has(key)) buckets.set(key, { mat: o.material, geos: [] });
+    buckets.get(key).geos.push(g);
+    o.parent.remove(o); o.geometry.dispose();
+  }
+  for (const { mat, geos } of buckets.values()) {
+    let list;
+    const merged = mergeGeometries(geos, false);
+    if (merged) list = [merged]; else list = geos;
+    for (const geo of list) {
+      const m = new THREE.Mesh(geo, mat);
+      m.castShadow = !mat.transparent && !mat.userData.noShadow;
+      m.receiveShadow = !mat.userData.noShadow;
+      m.matrixAutoUpdate = false;
+      root.add(m);
+    }
+  }
+}
+
+/* ========================================================================== */
+function buildOffice(opts = {}) {
+  const rand = mulberry(20261216);
+  const T = makeTextures(rand);
+  const M = makeMaterials(T);
+
+  const root = new THREE.Group(); root.name = 'LazyOffice';
+  const S = new THREE.Group(); S.name = 'static';
+  const D = new THREE.Group(); D.name = 'dynamic';
+  const CEIL = new THREE.Group(); CEIL.name = 'ceiling';
+  const LIGHTS = new THREE.Group(); LIGHTS.name = 'lights';
+  root.add(S, D, CEIL, LIGHTS);
+
+  const colliders = [];
+  const obstacles = [];
+  const anchors = { seats: [], doors: {}, clocks: [], chairs: [], views: {}, props: {} };
+  const obstRect = (cx, cz, hw, hd, tall = false) => obstacles.push({ k: 'r', minX: cx - hw, maxX: cx + hw, minZ: cz - hd, maxZ: cz + hd, tall });
+  const obstCircle = (x, z, r) => obstacles.push({ k: 'c', x, z, r });
+
+  if (opts.logoURL) {
+    new THREE.TextureLoader().load(opts.logoURL, (t) => {
+      t.colorSpace = THREE.SRGBColorSpace; M.logoPlate.map = t; M.logoPlate.color.set(0xffffff); M.logoPlate.needsUpdate = true;
+    });
+  }
+
+  /* ---------- tiny mesh helpers ---------- */
+  const mk = (geo, m) => new THREE.Mesh(geo, m);
+  const box = (p, w, h, d, m, x = 0, y = 0, z = 0) => { const o = mk(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); p.add(o); return o; };
+  const cyl = (p, rt, rb, h, m, x = 0, y = 0, z = 0, seg = 18) => { const o = mk(new THREE.CylinderGeometry(rt, rb, h, seg), m); o.position.set(x, y, z); p.add(o); return o; };
+  const sph = (p, r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const o = mk(new THREE.SphereGeometry(r, 12, 8), m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); p.add(o); return o; };
+  const pln = (p, w, h, m, x, y, z, ry = 0, su = 1, sv = 1) => { const g = new THREE.PlaneGeometry(w, h); if (su !== 1 || sv !== 1) scaleUV(g, su, sv); const o = mk(g, m); o.position.set(x, y, z); o.rotation.y = ry; p.add(o); return o; };
+  const place = (o, x, y, z, ry = 0) => { o.position.set(x, y, z); o.rotation.y = ry; return o; };
+
+  // wall-mount frame: local +z points into the room
+  const SIDE = {
+    S: { ry: Math.PI, at: (c, i) => [c, 10 - i] },
+    N: { ry: 0, at: (c, i) => [c, -10 + i] },
+    E: { ry: -Math.PI / 2, at: (c, i) => [16 - i, c] },
+    W: { ry: Math.PI / 2, at: (c, i) => [-16 + i, c] },
+  };
+  const onWall = (side, c, y, inset, obj, parent = S) => { const [x, z] = SIDE[side].at(c, inset); obj.position.set(x, y, z); obj.rotation.y = SIDE[side].ry; parent.add(obj); return obj; };
+
+  /* ---------- floors / ceilings ---------- */
+  function floor(x0, z0, x1, z1, m, tile = 1.2, y = 0) {
+    const w = x1 - x0, d = z1 - z0;
+    const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); scaleUV(g, w / tile, d / tile);
+    const o = mk(g, m); o.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); S.add(o); return o;
+  }
+  function ceiling(x0, z0, x1, z1) {
+    const w = x1 - x0, d = z1 - z0;
+    const g = new THREE.PlaneGeometry(w, d); g.rotateX(Math.PI / 2); scaleUV(g, w / 1.2, d / 1.2);
+    const o = mk(g, M.ceiling); o.position.set((x0 + x1) / 2, H, (z0 + z1) / 2); CEIL.add(o);
+  }
+  function downlights(x0, z0, x1, z1, step = 3) {
+    const nx = Math.max(1, Math.round((x1 - x0) / step)), nz = Math.max(1, Math.round((z1 - z0) / step));
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+      const x = x0 + ((i + 0.5) * (x1 - x0)) / nx, z = z0 + ((j + 0.5) * (z1 - z0)) / nz;
+      const c = mk(new THREE.CircleGeometry(0.12, 20), M.lightEm); c.rotation.x = Math.PI / 2; c.position.set(x, H - 0.004, z); CEIL.add(c);
+      const r = mk(new THREE.RingGeometry(0.12, 0.155, 20), M.lightRing); r.rotation.x = Math.PI / 2; r.position.set(x, H - 0.003, z); CEIL.add(r);
+    }
+  }
+  function ledStrip(x0, z0, x1, z1) { // linear LED strip in corridors
+    const alongX = x1 - x0 > z1 - z0;
+    const len = alongX ? x1 - x0 : z1 - z0;
+    box(CEIL, alongX ? len : 0.1, 0.02, alongX ? 0.1 : len, M.ledStrip, (x0 + x1) / 2, H - 0.02, (z0 + z1) / 2);
+    box(CEIL, alongX ? len : 0.16, 0.015, alongX ? 0.16 : len, M.lightRing, (x0 + x1) / 2, H - 0.012, (z0 + z1) / 2);
+  }
+
+  // Zones
+  floor(-16, -3, -6, 10, M.floorLobby);               // reception
+  floor(-6, -3, 16, 10, M.floorOffice);               // main office
+  floor(-16, -5, 16, -3, M.floorCorr);                // corridor
+  floor(-16, -10, -6, -5, M.floorWood);               // boss chamber
+  floor(-6, -10, 3, -5, M.carpet, 0.6);               // meeting room
+  floor(3, -10, 16, -5, M.floorPantry);               // pantry
+  { const g = new THREE.PlaneGeometry(32, 0.5); g.rotateX(-Math.PI / 2); const o = mk(g, M.stripe); o.position.set(0, 0.004, -4); S.add(o); }
+  { // boss rug
+    const g = new THREE.PlaneGeometry(3.6, 2.7); g.rotateX(-Math.PI / 2); const o = mk(g, M.rug); o.position.set(-11.2, 0.006, -7.3); S.add(o);
+  }
+  ceiling(-16, -10, 16, 10);
+  downlights(-16, -3, -6, 10, 3.2); downlights(-6, -3, 16, 10, 3.0);
+  downlights(-16, -10, -6, -5, 2.5); downlights(-6, -10, 3, -5, 2.25); downlights(3, -10, 16, -5, 3.2);
+  ledStrip(-15.5, -4, 15.5, -4);
+
+  /* ---------- walls / glass / doors / windows ---------- */
+  const doorTargets = [];
+  function addWall({ x1, z1, x2, z2, t = 0.2, h = H, m = M.wall, glass = false, ops = [] }) {
+    const alongX = Math.abs(z1 - z2) < 1e-6;
+    const a = alongX ? Math.min(x1, x2) : Math.min(z1, z2), b = alongX ? Math.max(x1, x2) : Math.max(z1, z2);
+    const fixed = alongX ? z1 : x1;
+    if (glass) t = 0.06;
+    const list = [...ops].sort((p, q) => p.c - q.c);
+    const seg = (u0, u1, y0, y1) => {
+      if (u1 - u0 < 1e-4 || y1 - y0 < 1e-4) return;
+      const len = u1 - u0, hh = y1 - y0, uc = (u0 + u1) / 2, yc = (y0 + y1) / 2;
+      const px = alongX ? uc : fixed, pz = alongX ? fixed : uc;
+      const sz = (l, d) => (alongX ? [l, d] : [d, l]);
+      if (!glass) {
+        const [w, d] = sz(len, t); box(S, w, hh, d, m, px, yc, pz);
+        if (y0 === 0 && y1 >= h - 0.01) { const [sw, sd] = sz(len, t + 0.03); box(S, sw, 0.1, sd, M.skirt, px, 0.05, pz); }
+      } else {
+        const [w, d] = sz(len, 0.02); box(S, w, hh, d, M.glass, px, yc, pz);
+        const [rw, rd] = sz(len, 0.07);
+        box(S, rw, 0.05, rd, M.alu, px, y1 - 0.025, pz);
+        box(S, rw, y0 === 0 ? 0.1 : 0.05, rd, M.alu, px, y0 === 0 ? 0.05 : y0 + 0.025, pz);
+        for (const u of [u0, u1]) { const [vw, vd] = sz(0.05, 0.07); box(S, vw, hh, vd, M.alu, alongX ? u : fixed, yc, alongX ? fixed : u); }
+        if (y0 === 0 && y1 > 2.0 && len > 0.6) { const [fw, fd] = sz(len - 0.05, 0.025); box(S, fw, 0.5, fd, M.frosted, px, 1.15, pz); }
+        if (len > 2.2) { // mid mullion
+          const n = Math.floor(len / 1.6);
+          for (let i = 1; i < n; i++) { const u = u0 + (len * i) / n; const [vw, vd] = sz(0.04, 0.06); box(S, vw, hh, vd, M.alu, alongX ? u : fixed, yc, alongX ? fixed : u); }
+        }
+      }
+      if (y0 === 0) {
+        const pad = 0.02;
+        const col = alongX ? { minX: u0, maxX: u1, minZ: fixed - t / 2 - pad, maxZ: fixed + t / 2 + pad } : { minX: fixed - t / 2 - pad, maxX: fixed + t / 2 + pad, minZ: u0, maxZ: u1 };
+        col.glass = glass; colliders.push(col);
+      }
+    };
+    let cur = a;
+    for (const op of list) {
+      const u0 = op.c - op.w / 2, u1 = op.c + op.w / 2, sill = op.sill || 0;
+      if (u0 > cur) seg(cur, u0, 0, h);
+      if (sill > 0) seg(u0, u1, 0, sill);
+      if (sill + op.h < h) seg(u0, u1, sill + op.h, h);
+      cur = u1;
+    }
+    if (cur < b) seg(cur, b, 0, h);
+  }
+
+  function addWindow({ alongX, c, fixed, w, h, sill, t = 0.2 }) {
+    const px = (u, y) => [alongX ? u : fixed, y, alongX ? fixed : u];
+    const sz = (l, d) => (alongX ? [l, d] : [d, l]);
+    const fd = t + 0.04, ft = 0.06;
+    let [bw, bd] = sz(w, fd); box(S, bw, ft, bd, M.alu, ...px(c, sill + ft / 2));
+    box(S, bw, ft, bd, M.alu, ...px(c, sill + h - ft / 2));
+    for (const s of [-1, 1]) { [bw, bd] = sz(ft, fd); box(S, bw, h, bd, M.alu, ...px(c + (s * (w - ft)) / 2, sill + h / 2)); }
+    if (w > 2.0) { [bw, bd] = sz(0.05, fd * 0.8); box(S, bw, h, bd, M.alu, ...px(c, sill + h / 2)); }
+    [bw, bd] = sz(w - 0.1, 0.02); box(S, bw, h - 0.1, bd, M.glass, ...px(c, sill + h / 2));
+    [bw, bd] = sz(w + 0.2, t + 0.18); box(S, bw, 0.04, bd, M.sill, ...px(c, sill - 0.02));
+  }
+
+  function addDoor({ name, alongX, c, fixed, w = 1.0, h = 2.1, type = 'wood', double = false, open = 0, t = 0.2, hingeRight = false }) {
+    const frame = new THREE.Group();
+    frame.position.set(alongX ? c : fixed, 0, alongX ? fixed : c); frame.rotation.y = alongX ? 0 : Math.PI / 2;
+    const fm = type === 'glass' ? M.alu : M.woodDark;
+    box(frame, 0.06, h, t + 0.04, fm, -w / 2 - 0.03, h / 2, 0); box(frame, 0.06, h, t + 0.04, fm, w / 2 + 0.03, h / 2, 0);
+    box(frame, w + 0.12, 0.06, t + 0.04, fm, 0, h + 0.03, 0);
+    S.add(frame);
+    const mkLeaf = (lw, sign) => {
+      const pivot = new THREE.Group(); pivot.userData.dynamic = true;
+      const hx = sign * (double ? w / 2 : w / 2);               // hinge x on frame
+      const hingeAt = double ? hx : (hingeRight ? w / 2 : -w / 2);
+      const dir = double ? -sign : (hingeRight ? -1 : 1);
+      pivot.position.set(hingeAt, 0, 0);
+      const g = new THREE.Group(); g.position.set(0, 0, 0);
+      if (type === 'wood') {
+        box(g, lw - 0.03, h - 0.03, 0.045, M.doorWood, dir * lw / 2, h / 2, 0);
+        for (const zz of [-0.03, 0.03]) { box(g, 0.14, 0.03, 0.03, M.chrome, dir * (lw - 0.12), 1.0, zz * 1.2); }
+        box(g, 0.025, 0.025, 0.1, M.chrome, dir * (lw - 0.1), 1.0, 0);
+      } else {
+        const fw = 0.06;
+        box(g, lw - 0.03, h - 0.03, 0.012, M.glass, dir * lw / 2, h / 2, 0);
+        box(g, lw - 0.03, 0.09, 0.05, M.alu, dir * lw / 2, 0.06, 0); box(g, lw - 0.03, 0.09, 0.05, M.alu, dir * lw / 2, h - 0.07, 0);
+        box(g, fw, h - 0.03, 0.05, M.alu, dir * 0.03, h / 2, 0); box(g, fw, h - 0.03, 0.05, M.alu, dir * (lw - 0.03), h / 2, 0);
+        box(g, lw - 0.03, 0.5, 0.016, M.frosted, dir * lw / 2, 1.15, 0);
+        for (const zz of [-0.05, 0.05]) cyl(g, 0.012, 0.012, 0.7, M.chrome, dir * (lw - 0.14), 1.05, zz, 8);
+      }
+      consolidate(g);
+      pivot.add(g); pivot.userData.dir = dir; frame.add(pivot); return pivot;
+    };
+    const leaves = double ? [mkLeaf(w / 2, -1), mkLeaf(w / 2, 1)] : [mkLeaf(w, 1)];
+    // pivots live inside the (static) frame group → move them to D at world transform
+    frame.updateMatrixWorld(true);
+    const entries = [];
+    for (const p of leaves) {
+      const wp = new THREE.Vector3(); p.getWorldPosition(wp);
+      frame.remove(p); D.add(p); p.position.copy(wp); p.rotation.y = frame.rotation.y; p.userData.base = frame.rotation.y; entries.push(p);
+    }
+    anchors.doors[name || `door${Object.keys(anchors.doors).length}`] = { pivots: entries, open: 0, openAngle: 1.7, x: frame.position.x, z: frame.position.z };
+    return entries;
+  }
+
+  // ---- exterior shell
+  const EXT = [
+    { x1: -16, z1: 10, x2: 16, z2: 10, ops: [
+      { c: -14.6, w: 1.6, h: 1.5, sill: 0.9 }, { c: -11, w: 2.2, h: 2.3 }, { c: -7.4, w: 2.0, h: 1.5, sill: 0.9 },
+      { c: -3, w: 3.2, h: 1.5, sill: 0.9 }, { c: 2, w: 3.2, h: 1.5, sill: 0.9 }, { c: 7, w: 3.2, h: 1.5, sill: 0.9 }, { c: 13, w: 2.0, h: 2.3 }] },
+    { x1: -16, z1: -10, x2: 16, z2: -10, ops: [{ c: -11, w: 2.4, h: 1.3, sill: 1.0 }, { c: -1.5, w: 3.0, h: 1.3, sill: 1.0 }, { c: 14.4, w: 1.8, h: 1.2, sill: 1.1 }] },
+    { x1: 16, z1: -10, x2: 16, z2: 10, ops: [{ c: 3.0, w: 2.6, h: 1.5, sill: 0.9 }, { c: 7.5, w: 2.6, h: 1.5, sill: 0.9 }] },
+    { x1: -16, z1: -10, x2: -16, z2: 10, ops: [] },
+  ];
+  for (const w of EXT) {
+    addWall(w);
+    const alongX = Math.abs(w.z1 - w.z2) < 1e-6;
+    for (const op of w.ops) if (op.sill) addWindow({ alongX, c: op.c, fixed: alongX ? w.z1 : w.x1, w: op.w, h: op.h, sill: op.sill });
+  }
+  addDoor({ name: 'entrance', alongX: true, c: -11, fixed: 10, w: 2.2, h: 2.3, type: 'glass', double: true });
+  addDoor({ name: 'exit', alongX: true, c: 13, fixed: 10, w: 2.0, h: 2.3, type: 'glass', double: true });
+
+  // ---- interior walls
+  addWall({ x1: -16, z1: -5, x2: -6, z2: -5, ops: [{ c: -8.5, w: 1.1, h: 2.1 }] });                 // boss / corridor
+  addWall({ x1: -6, z1: -5, x2: 3, z2: -5, glass: true, ops: [{ c: 0.5, w: 1.0, h: 2.1 }] });        // meeting glass
+  addWall({ x1: 3, z1: -5, x2: 16, z2: -5, ops: [{ c: 5.0, w: 1.2, h: 2.1 }] });                     // pantry
+  addWall({ x1: -6, z1: -10, x2: -6, z2: -5 });                                                      // boss | meeting
+  addWall({ x1: 3, z1: -10, x2: 3, z2: -5 });                                                        // meeting | pantry
+  addWall({ x1: -16, z1: -3, x2: 16, z2: -3, glass: true, ops: [{ c: -6, w: 2.0, h: 2.4 }, { c: 5, w: 2.4, h: 2.4 }] }); // corridor glass
+  addWall({ x1: -6, z1: -3, x2: -6, z2: 10, glass: true, ops: [{ c: 4.5, w: 2.0, h: 2.4 }] });       // reception | office
+  addDoor({ name: 'boss', alongX: true, c: -8.5, fixed: -5, w: 1.1, h: 2.1, type: 'wood', open: 0 });
+  addDoor({ name: 'meeting', alongX: true, c: 0.5, fixed: -5, w: 1.0, h: 2.1, type: 'glass' });
+  addDoor({ name: 'pantry', alongX: true, c: 5.0, fixed: -5, w: 1.2, h: 2.1, type: 'glass' });
+
+  // roof parapet
+  for (const [w, d, x, z] of [[32.4, 0.25, 0, 10], [32.4, 0.25, 0, -10], [0.25, 20, 16, 0], [0.25, 20, -16, 0]]) box(S, w, 0.4, d, M.wall, x, H + 0.2, z);
+
+  /* ---------- signs & art ---------- */
+  function signPlate(text, w, h, { bg = '#1d3f8f', fg = '#ffffff', size = 0.55, basic = false, sub = null } = {}) {
+    const tx = signTexture(512, Math.round(512 * h / w), (g, cw, ch) => {
+      g.fillStyle = bg; rr(g, 0, 0, cw, ch, 14); g.fill();
+      g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = `700 ${Math.round(ch * size * (sub ? 0.75 : 1))}px ${FONT}`; g.fillText(text, cw / 2, sub ? ch * 0.38 : ch / 2);
+      if (sub) { g.font = `600 ${Math.round(ch * 0.3)}px ${FONT}`; g.fillText(sub, cw / 2, ch * 0.74); }
+    });
+    const m = basic ? new THREE.MeshBasicMaterial({ map: tx }) : new THREE.MeshStandardMaterial({ map: tx, roughness: 0.5 });
+    m.userData.noShadow = basic;
+    return mk(new THREE.PlaneGeometry(w, h), m);
+  }
+  function poster(l1, l2, w = 0.7, h = 0.9) {
+    const g = new THREE.Group();
+    box(g, w + 0.06, h + 0.06, 0.03, M.black, 0, 0, 0);
+    const tx = signTexture(256, Math.round(256 * h / w), (c, cw, ch) => {
+      c.fillStyle = '#fff'; c.fillRect(0, 0, cw, ch);
+      c.fillStyle = '#2f6fd6'; c.beginPath(); c.arc(cw / 2, ch * 0.33, cw * 0.2, 0, TAU); c.fill();
+      c.fillStyle = '#fff'; c.fillRect(cw / 2 - 14, ch * 0.3, 28, 6);
+      c.fillStyle = '#1b1f2a'; c.textAlign = 'center'; c.font = `700 ${cw * 0.13}px ${FONT}`;
+      c.fillText(l1, cw / 2, ch * 0.7); c.fillText(l2, cw / 2, ch * 0.83);
+    });
+    const p = mk(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.6 })); p.position.z = 0.02; g.add(p);
+    return g;
+  }
+  function logoSign(w, h) {
+    const tx = signTexture(768, Math.round(768 * h / w), (g, cw, ch) => {
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, cw, ch);
+      g.fillStyle = '#2f6fd6'; rr(g, ch * 0.12, ch * 0.14, ch * 0.72, ch * 0.72, ch * 0.16); g.fill();
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${ch * 0.5}px ${FONT}`; g.fillText('S', ch * 0.48, ch * 0.5);
+      g.fillStyle = '#16181f'; g.textAlign = 'left'; g.font = `800 ${ch * 0.5}px ${FONT}`; g.fillText('DS', ch * 1.0, ch * 0.38);
+      g.fillStyle = '#1f7bff'; g.font = `800 ${ch * 0.34}px ${FONT}`; g.fillText('SHOOTER', ch * 1.0, ch * 0.74);
+    });
+    return mk(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.5 }));
+  }
+
+  /* ---------- furniture builders ---------- */
+  function makeChair({ exec = false } = {}) {
+    const root = new THREE.Group(); root.name = 'chair';
+    const base = new THREE.Group(), top = new THREE.Group();
+    cyl(base, 0.045, 0.045, 0.06, M.chairFrame, 0, 0.1, 0);
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * TAU;
+      const leg = box(base, 0.3, 0.025, 0.05, M.chairFrame, Math.cos(a) * 0.15, 0.075, Math.sin(a) * 0.15); leg.rotation.y = -a;
+      sph(base, 0.03, M.black, Math.cos(a) * 0.29, 0.035, Math.sin(a) * 0.29);
+    }
+    cyl(base, 0.025, 0.025, 0.3, M.chrome, 0, 0.27, 0, 10);
+    top.position.y = 0.43;
+    const seatMat = exec ? M.leather : M.chairSeat, backMat = exec ? M.leather : M.chairMesh;
+    box(top, exec ? 0.56 : 0.5, 0.09, exec ? 0.54 : 0.48, seatMat, 0, 0.04, 0.02);
+    box(top, 0.28, 0.03, 0.28, M.chairFrame, 0, -0.02, 0);
+    const bh = exec ? 0.82 : 0.52;
+    const back = box(top, exec ? 0.54 : 0.46, bh, exec ? 0.1 : 0.04, exec ? M.leather : M.chairFrame, 0, 0.1 + bh / 2, -0.26); back.rotation.x = -0.1;
+    if (!exec) { const mesh = box(top, 0.4, bh - 0.08, 0.02, backMat, 0, 0.1 + bh / 2, -0.285); mesh.rotation.x = -0.1; box(top, 0.3, 0.1, 0.05, M.chairFrame, 0, 0.3, -0.22); }
+    box(top, 0.05, 0.28, 0.03, M.chairFrame, 0, 0.1, -0.2);
+    for (const sx of [-1, 1]) { box(top, 0.03, 0.2, 0.03, M.chairFrame, sx * 0.27, 0.14, -0.02); box(top, 0.065, 0.028, 0.26, M.black, sx * 0.27, 0.25, 0.04); }
+    if (exec) box(top, 0.34, 0.2, 0.09, M.leather, 0, 0.1 + bh + 0.1, -0.3).rotation.x = -0.1;
+    else box(top, 0.3, 0.14, 0.06, M.chairMesh, 0, 0.1 + bh + 0.05, -0.28).rotation.x = -0.1;
+    consolidate(base); consolidate(top);
+    root.add(base, top); root.userData.top = top; root.userData.dynamic = true;
+    return root;
+  }
+
+  function makeMonitor(screenMat) {
+    const g = new THREE.Group();
+    box(g, 0.22, 0.012, 0.16, M.black, 0, 0.006, 0); box(g, 0.04, 0.2, 0.03, M.black, 0, 0.11, -0.03);
+    box(g, 0.56, 0.33, 0.022, M.black, 0, 0.38, -0.02);
+    pln(g, 0.52, 0.29, screenMat, 0, 0.38, -0.0085);
+    return g;
+  }
+
+  const SCREENS = [M.screenDesk, M.screenDesk, M.screenSheet, M.screenVideo];
+  function makeWorkstation(i = 0) {
+    const g = new THREE.Group();
+    box(g, 1.4, 0.035, 0.7, M.deskWhite, 0, 0.7225, 0);
+    box(g, 1.4, 0.036, 0.012, M.wallBlue, 0, 0.7225, 0.347);
+    for (const sx of [-1, 1]) box(g, 0.03, 0.705, 0.64, M.stone, sx * 0.685, 0.3525, 0);
+    box(g, 1.3, 0.38, 0.02, M.stone, 0, 0.5, -0.3);
+    box(g, 0.4, 0.58, 0.5, M.metalLight, 0.46, 0.3, -0.02);
+    for (let k = 0; k < 3; k++) { box(g, 0.37, 0.17, 0.012, M.deskWhite, 0.46, 0.12 + k * 0.19, 0.24); box(g, 0.14, 0.018, 0.02, M.chrome, 0.46, 0.17 + k * 0.19, 0.255); }
+    const mon = makeMonitor(SCREENS[i % SCREENS.length]); mon.position.set(0, 0.74, -0.2); g.add(mon);
+    box(g, 0.42, 0.015, 0.14, M.kb, 0, 0.7475 + 0.0075, 0.12); box(g, 0.065, 0.022, 0.105, M.black, 0.3, 0.76, 0.13);
+    if (i % 3 === 0) box(g, 0.2, 0.03, 0.28, M.paper, -0.5, 0.7525 + 0.015, 0.02);
+    if (i % 4 === 1) { cyl(g, 0.04, 0.035, 0.09, M.ceramic, -0.5, 0.8, 0.1); }
+    if (i % 5 === 2) { box(g, 0.08, 0.012, 0.16, M.black, -0.42, 0.76, 0.15); }  // phone lying on desk
+    return g;
+  }
+
+  function buildPod(px, pz, idx) {
+    const pod = new THREE.Group(); pod.position.set(px, 0, pz);
+    for (let i = 0; i < 2; i++) {
+      const x = (i - 0.5) * 1.4;
+      const a = makeWorkstation(idx * 4 + i); a.position.set(x, 0, 0.35); pod.add(a);
+      const b = makeWorkstation(idx * 4 + i + 2); b.position.set(x, 0, -0.35); b.rotation.y = Math.PI; pod.add(b);
+      for (const [row, z, ry] of [[0, 1.13, Math.PI], [1, -1.13, 0]]) {
+        const ch = makeChair(); const sw = (rand() - 0.5) * 0.5;
+        ch.position.set(px + x, 0, pz + z + (row ? -1 : 1) * 0.0); ch.rotation.y = ry + sw;
+        D.add(ch);
+        anchors.chairs.push(ch);
+        anchors.seats.push({ x: px + x, z: pz + z, rotY: ry, chair: ch });
+      }
+    }
+    box(pod, 2.8, 0.46, 0.04, M.stone, 0, 0.97, 0);     // partition above desk
+    box(pod, 2.8, 0.025, 0.06, M.alu, 0, 1.2, 0);
+    pod.userData.obst = { hw: 1.4, hd: 0.72 };
+    S.add(pod);
+  }
+  [0.9, 5.1].forEach((pz, r) => [-2.6, 2.2, 7.0, 11.8].forEach((px, c) => buildPod(px, pz, r * 4 + c)));
+
+  function makeFiling() {
+    const g = new THREE.Group();
+    box(g, 0.46, 1.3, 0.62, M.metalGrey, 0, 0.65, 0);
+    for (let k = 0; k < 4; k++) { box(g, 0.42, 0.28, 0.012, M.metalLight, 0, 0.17 + k * 0.31, 0.316); box(g, 0.16, 0.025, 0.025, M.chrome, 0, 0.27 + k * 0.31, 0.335); box(g, 0.1, 0.05, 0.005, M.paper, 0, 0.3 + k * 0.31, 0.324); }
+    g.userData.obst = { hw: 0.25, hd: 0.33 };
+    return g;
+  }
+  function makeTallCabinet(w = 0.9) {
+    const g = new THREE.Group();
+    box(g, w, 2.0, 0.45, M.metalLight, 0, 1.0, 0);
+    box(g, w / 2 - 0.02, 1.0, 0.012, M.deskWhite, -w / 4, 1.5, 0.23); box(g, w / 2 - 0.02, 1.0, 0.012, M.deskWhite, w / 4, 1.5, 0.23);
+    box(g, w / 2 - 0.02, 0.9, 0.012, M.deskWhite, -w / 4, 0.5, 0.23); box(g, w / 2 - 0.02, 0.9, 0.012, M.deskWhite, w / 4, 0.5, 0.23);
+    for (const sx of [-1, 1]) for (const y of [0.9, 1.1]) box(g, 0.02, 0.14, 0.02, M.chrome, sx * 0.04, y, 0.245);
+    g.userData.obst = { hw: w / 2, hd: 0.25, tall: true };
+    return g;
+  }
+  function makeBookshelf(w = 2.0, h = 2.1) {
+    const g = new THREE.Group(), d = 0.35;
+    box(g, w, h, 0.03, M.woodDark, 0, h / 2, -d / 2);
+    for (const sx of [-1, 1]) box(g, 0.04, h, d, M.woodWarm, sx * (w / 2 - 0.02), h / 2, 0);
+    const n = 5;
+    for (let i = 0; i <= n; i++) box(g, w, 0.035, d, M.woodWarm, 0, 0.02 + (i * (h - 0.04)) / n, 0);
+    for (let i = 0; i < n; i++) {
+      let x = -w / 2 + 0.08; const y0 = 0.04 + (i * (h - 0.04)) / n + 0.0175;
+      while (x < w / 2 - 0.12) {
+        const bw = 0.03 + rand() * 0.04, bh = 0.24 + rand() * 0.12;
+        if (rand() < 0.12) { x += 0.2; continue; }
+        box(g, bw, bh, 0.24, M.books[Math.floor(rand() * M.books.length)], x + bw / 2, y0 + bh / 2, 0.02); x += bw + 0.004;
+      }
+    }
+    g.userData.obst = { hw: w / 2, hd: 0.2, tall: true };
+    return g;
+  }
+  function makePrinterStation() {
+    const g = new THREE.Group();
+    box(g, 0.95, 0.04, 0.62, M.deskWhite, 0, 0.74, 0); for (const sx of [-1, 1]) box(g, 0.04, 0.72, 0.58, M.metalLight, sx * 0.44, 0.36, 0);
+    box(g, 0.9, 0.3, 0.02, M.metalLight, 0, 0.45, -0.28);
+    box(g, 0.56, 0.3, 0.48, M.ceramic, 0, 0.92, 0); box(g, 0.56, 0.04, 0.48, M.darkGrey, 0, 1.08, 0);
+    box(g, 0.2, 0.01, 0.12, M.screenOff, 0.12, 1.105, 0.15); box(g, 0.44, 0.015, 0.2, M.paper, 0, 0.99, 0.32); box(g, 0.4, 0.05, 0.28, M.paper, 0, 0.785, 0.05);
+    box(g, 0.1, 0.02, 0.01, M.leafDark, -0.2, 1.0, 0.245);
+    g.userData.obst = { hw: 0.5, hd: 0.35 };
+    return g;
+  }
+  function makeDispenser() {
+    const g = new THREE.Group();
+    box(g, 0.32, 0.92, 0.34, M.ceramic, 0, 0.46, 0); box(g, 0.3, 0.2, 0.012, M.darkGrey, 0, 0.6, 0.176);
+    box(g, 0.05, 0.05, 0.05, M.tapBlue, -0.06, 0.74, 0.18); box(g, 0.05, 0.05, 0.05, M.tapRed, 0.06, 0.74, 0.18);
+    box(g, 0.2, 0.012, 0.1, M.metalGrey, 0, 0.62, 0.19);
+    cyl(g, 0.14, 0.14, 0.42, M.bottle, 0, 1.15, 0); cyl(g, 0.12, 0.12, 0.3, M.water, 0, 1.08, 0); cyl(g, 0.06, 0.1, 0.06, M.bottle, 0, 1.39, 0);
+    g.userData.obst = { r: 0.22 };
+    return g;
+  }
+  function makePlant(kind = 'ficus', s = 1) {
+    const g = new THREE.Group(), pr = 0.2 * s;
+    cyl(g, pr, pr * 0.75, 0.38 * s, M.pot, 0, 0.19 * s, 0, 20); cyl(g, pr * 0.92, pr * 0.92, 0.02, M.soil, 0, 0.37 * s, 0, 16);
+    if (kind === 'snake') {
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * TAU + rand(), r = 0.05 * s + rand() * 0.06 * s, hh = (0.5 + rand() * 0.5) * s;
+        const c = mk(new THREE.ConeGeometry(0.045 * s, hh, 5), i % 2 ? M.leaf : M.leafDark);
+        c.position.set(Math.cos(a) * r, 0.37 * s + hh / 2, Math.sin(a) * r); c.rotation.set(Math.sin(a) * 0.15, 0, -Math.cos(a) * 0.15); g.add(c);
+      }
+    } else if (kind === 'palm') {
+      cyl(g, 0.025 * s, 0.035 * s, 0.9 * s, M.woodDark, 0, 0.8 * s, 0, 8);
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; const f = sph(g, 0.3 * s, i % 2 ? M.leaf : M.leafDark, Math.cos(a) * 0.28 * s, 1.25 * s, Math.sin(a) * 0.28 * s, 1, 0.1, 0.32); f.rotation.set(0, -a, -0.4); }
+      sph(g, 0.14 * s, M.leaf, 0, 1.28 * s, 0, 1, 0.5, 1);
+    } else {
+      cyl(g, 0.025 * s, 0.035 * s, 0.7 * s, M.woodDark, 0, 0.7 * s, 0, 8);
+      for (let i = 0; i < 8; i++) { const a = rand() * TAU, r = rand() * 0.16 * s; sph(g, (0.15 + rand() * 0.07) * s, i % 2 ? M.leaf : M.leafDark, Math.cos(a) * r, (0.95 + rand() * 0.45) * s, Math.sin(a) * r); }
+    }
+    g.userData.obst = { r: 0.22 * s };
+    return g;
+  }
+  function makeClock(r = 0.22) {
+    const g = new THREE.Group();
+    cyl(g, r + 0.02, r + 0.02, 0.04, M.black, 0, 0, 0, 28).rotation.x = Math.PI / 2;
+    const face = mk(new THREE.CircleGeometry(r, 32), new THREE.MeshBasicMaterial({ map: T.clock })); face.position.z = 0.022; face.material.userData.noShadow = true; g.add(face);
+    const hand = (len, wd, mat) => { const p = new THREE.Group(); p.position.z = 0.03; p.userData.dynamic = true; const b = box(p, wd, len, 0.006, mat, 0, len / 2 - 0.02, 0); g.add(p); return p; };
+    const hh = hand(r * 0.5, 0.014, M.clockHand), mh = hand(r * 0.75, 0.01, M.clockHand), sh = hand(r * 0.8, 0.004, M.clockHandRed);
+    const keep = [hh, mh, sh]; g.userData.hands = { hh, mh, sh }; g.userData.dynamic = true;
+    consolidateKeep(g, keep);
+    anchors.clocks.push(g.userData.hands);
+    return g;
+  }
+  function consolidateKeep(g) { /* hands flagged dynamic stay animated; body is small, leave as-is */ }
+
+  function makeSofa(len = 2.2, mat = M.sofa) {
+    const g = new THREE.Group();
+    box(g, len, 0.28, 0.9, M.chairFrame, 0, 0.16, 0); box(g, len - 0.3, 0.18, 0.72, mat, 0, 0.37, 0.08);
+    box(g, len, 0.55, 0.22, mat, 0, 0.62, -0.34); box(g, 0.2, 0.5, 0.9, mat, -len / 2 + 0.1, 0.45, 0); box(g, 0.2, 0.5, 0.9, mat, len / 2 - 0.1, 0.45, 0);
+    if (len > 1.5) { box(g, 0.4, 0.38, 0.12, M.accent, -len / 4, 0.62, -0.12).rotation.z = 0.15; box(g, 0.4, 0.38, 0.12, M.paper, len / 4, 0.62, -0.12).rotation.z = -0.15; }
+    g.userData.obst = { hw: len / 2, hd: 0.45 };
+    return g;
+  }
+  function makeTable(w, d, h, topMat = M.woodLight) {
+    const g = new THREE.Group();
+    box(g, w, 0.04, d, topMat, 0, h - 0.02, 0);
+    for (const sx of [-1, 1]) box(g, 0.05, h - 0.04, d - 0.2, M.darkGrey, sx * (w / 2 - 0.15), (h - 0.04) / 2, 0);
+    g.userData.obst = { hw: w / 2, hd: d / 2 };
+    return g;
+  }
+  function makeCarton(w, h, d) {
+    const g = new THREE.Group(); box(g, w, h, d, M.cardboard, 0, h / 2, 0); box(g, 0.06, 0.004, d + 0.002, M.tape, 0, h + 0.001, 0); box(g, 0.06, h + 0.002, 0.003, M.tape, 0, h / 2, d / 2); g.userData.obst = { hw: w / 2, hd: d / 2 }; return g;
+  }
+  function makeAC() {
+    const g = new THREE.Group();
+    box(g, 1.0, 0.3, 0.22, M.ceramic, 0, 0, 0.11); box(g, 0.9, 0.05, 0.02, M.darkGrey, 0, -0.1, 0.22); box(g, 0.03, 0.03, 0.01, M.leaf, 0.4, 0.05, 0.221);
+    return g;
+  }
+  function makeCurtains(w, bottom = 0.35, top = 2.8, parent = S) {
+    const g = new THREE.Group(), ph = top - bottom, pw = Math.min(1.1, w * 0.34);
+    for (const sx of [-1, 1]) {
+      const geo = new THREE.PlaneGeometry(pw, ph, Math.max(8, Math.round(pw * 12)), 1);
+      const p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin((p.getX(i) / pw) * TAU * 2.5) * 0.06);
+      geo.computeVertexNormals(); scaleUV(geo, pw * 1.3, ph * 1.3);
+      const m = mk(geo, M.curtain); m.position.set(sx * (w / 2 - pw / 2 + 0.05), bottom + ph / 2, 0.14); g.add(m);
+    }
+    cyl(g, 0.016, 0.016, w + 0.5, M.rod, 0, top + 0.03, 0.13, 8).rotation.z = Math.PI / 2;
+    return g;
+  }
+
+  /* ---------- exterior ---------- */
+  floor(-60, -60, 60, 60, M.concrete, 2.4, -0.03);                                 // plaza
+  { const g = new THREE.PlaneGeometry(120, 13); g.rotateX(-Math.PI / 2); const o = mk(g, M.asphalt); o.position.set(0, -0.02, 20); S.add(o); }
+  for (let x = -58; x < 58; x += 6) { const g = new THREE.PlaneGeometry(3, 0.18); g.rotateX(-Math.PI / 2); const o = mk(g, M.paint); o.position.set(x, -0.015, 20); S.add(o); }
+  box(S, 120, 0.12, 0.2, M.concrete, 0, 0.0, 13.6);                                  // kerb
+  box(S, 5.0, 0.12, 2.2, M.concrete, -11, 0.0, 11.0);                                // entrance step
+  box(S, 5.0, 1.3, 0.25, M.wallBlue, -11, H + 0.9, 10.2);                             // roof sign board
+  { const sg = logoSign(4.6, 1.15); sg.position.set(-11, H + 0.9, 10.34); S.add(sg); }
+  for (const x of [-15, -7]) { const p = makePlant('ficus', 1.1); p.position.set(x, 0.0, 11.3); S.add(p); }
+  { const s2 = signPlate('ENTRANCE', 1.6, 0.35, { bg: '#2f6fd6', size: 0.55 }); onWall('S', -11, 2.55, -0.12, s2); s2.rotation.y = 0; s2.position.z = 10.12; }
+
+  /* ---------- reception ---------- */
+  {
+    const g = new THREE.Group(); g.position.set(-11.2, 0, 2.6);
+    box(g, 4.6, 1.05, 0.55, M.woodWarm, 0, 0.525, 0); box(g, 4.8, 0.05, 0.75, M.deskWhite, 0, 1.075, -0.05);
+    box(g, 0.55, 1.05, 1.9, M.woodWarm, 2.1, 0.525, -1.0); box(g, 0.75, 0.05, 2.1, M.deskWhite, 2.1, 1.075, -1.0);
+    const plate = pln(g, 1.1, 1.1, M.logoPlate, -1.2, 0.55, 0.28); plate.userData.keep = false;
+    const m = makeMonitor(M.screenDesk); m.position.set(0.8, 1.1, -0.1); m.rotation.y = Math.PI; g.add(m);
+    box(g, 0.42, 0.015, 0.14, M.kb, 0.8, 1.11, -0.3); cyl(g, 0.05, 0.05, 0.02, M.gold, -0.4, 1.11, 0, 12);
+    S.add(g);
+    obstRect(-11.2, 2.6, 2.4, 0.4); obstRect(-9.1, 1.6, 0.38, 1.05);
+    const ch = makeChair(); ch.position.set(-10.4, 0, 1.55); ch.rotation.y = 0.2; D.add(ch); anchors.chairs.push(ch);
+    // feature wall w/ DS SHOOTER logo + posters (as in reference)
+    const fw = new THREE.Group(); fw.position.set(-11.2, 0, -1.7);
+    box(fw, 7.0, 3.0, 0.25, M.slats, 0, 1.5, 0); box(fw, 7.0, 0.05, 0.27, M.gold, 0, 2.0, 0);
+    S.add(fw); obstRect(-11.2, -1.7, 3.5, 0.13, true);
+    const lg = logoSign(3.4, 1.0); lg.position.set(-12.4, 1.75, -1.56); S.add(lg);
+    const p1 = poster('Work', 'Smart'), p2 = poster('Grow', 'Together'); p1.position.set(-9.7, 1.75, -1.56); p2.position.set(-8.7, 1.75, -1.56); S.add(p1, p2);
+    // lounge
+    const sofa = makeSofa(2.2, M.sofaGrey); place(sofa, -15.2, 0, 7.0, Math.PI / 2); S.add(sofa);
+    const ct = makeTable(1.1, 0.6, 0.4, M.woodLight); place(ct, -13.4, 0, 7.0, Math.PI / 2); S.add(ct);
+    for (const [z, ry] of [[5.0, 0], [9.0, Math.PI]]) { const a = makeSofa(0.95, M.sofa); place(a, -13.4, 0, z, ry); S.add(a); }
+    for (const [x, z, k, s] of [[-15.3, 9.3, 'palm', 1.2], [-6.7, 9.3, 'ficus', 1.1], [-6.7, 1.0, 'snake', 1.0], [-15.3, 2.2, 'ficus', 1.0], [-8.0, 9.4, 'snake', 0.9]]) { const p = makePlant(k, s); p.position.set(x, 0, z); S.add(p); }
+    const d = makeDispenser(); place(d, -6.55, 0, 6.8, -Math.PI / 2); S.add(d);
+    const ac = makeAC(); onWall('W', 1.2, 2.55, 0.1, ac);
+    const cl = makeClock(0.24); onWall('W', 7.0, 2.35, 0.12, cl, D);
+    const pp = poster('Phones', 'Away!', 0.8, 1.0); onWall('W', 4.2, 1.7, 0.12, pp);
+  }
+
+  /* ---------- main office extras ---------- */
+  {
+    // east wall storage block: printer, filing, tall cabinets, water
+    const pr = makePrinterStation(); place(pr, 15.45, 0, -1.9, -Math.PI / 2); S.add(pr);
+    for (const z of [-0.45, 0.25]) { const f = makeFiling(); place(f, 15.55, 0, z, -Math.PI / 2); S.add(f); }
+    const tc = makeTallCabinet(0.9); place(tc, 15.7, 0, 1.0, -Math.PI / 2); S.add(tc);
+    const wd = makeDispenser(); place(wd, 15.6, 0, 5.2, -Math.PI / 2); S.add(wd);
+    const wd2 = makeDispenser(); place(wd2, 3.6, 0, -2.5, 0); S.add(wd2);
+    const f2 = makeFiling(); place(f2, 15.55, 0, 9.2, -Math.PI / 2); S.add(f2);
+    for (const [x, z, k, s] of [[15.3, 2.35, 'ficus', 1.0], [15.3, 9.4, 'snake', 1.0], [-5.4, 9.4, 'palm', 1.1], [5.2, 9.45, 'ficus', 1.0], [10.0, 9.45, 'snake', 1.0], [-5.4, 0.4, 'ficus', 1.0]]) { const p = makePlant(k, s); p.position.set(x, 0, z); S.add(p); }
+    for (const [x, z, w, h, d, r] of [[14.4, 8.4, 0.6, 0.5, 0.45, 0.2], [14.9, 7.6, 0.5, 0.4, 0.4, -0.3], [14.5, -2.5, 0.5, 0.5, 0.5, 0.0], [11.5, 9.3, 0.55, 0.45, 0.4, 0.1], [12.1, 9.4, 0.4, 0.4, 0.4, 0.3]]) { const c = makeCarton(w, h, d); place(c, x, 0, z, r); S.add(c); }
+    // curtains: south office windows (blue pattern from the reference) + east windows + boss
+    for (const c of [-3, 2, 7]) onWall('S', c, 0, 0.12, makeCurtains(3.2));
+    for (const c of [3.0, 7.5]) onWall('E', c, 0, 0.12, makeCurtains(2.6));
+    onWall('S', -7.4, 0, 0.12, makeCurtains(2.0)); onWall('S', -14.6, 0, 0.12, makeCurtains(1.6));
+    // wall clock + AC + posters on east wall gaps
+    const cl = makeClock(0.26); onWall('E', 5.25, 2.35, 0.12, cl, D);
+    const ac = makeAC(); onWall('E', 5.25, 2.85, 0.1, ac); ac.scale.set(0.8, 0.8, 0.8);
+    const cl2 = makeClock(0.22); onWall('S', 10.4, 2.4, 0.12, cl2, D);
+    const ex = signPlate('EXIT', 0.9, 0.28, { bg: '#0a8f3c', size: 0.6, basic: true }); onWall('S', 13, 2.55, 0.12, ex);
+    const ac2 = makeAC(); onWall('S', 10.4, 2.8, 0.1, ac2);
+    // fire extinguisher by exit
+    const fe = new THREE.Group(); cyl(fe, 0.07, 0.07, 0.4, M.tapRed, 0, 0.3, 0, 12); cyl(fe, 0.02, 0.02, 0.1, M.black, 0, 0.55, 0, 8); fe.position.set(11.5, 0.2, 9.8); S.add(fe);
+  }
+
+  /* ---------- corridor ---------- */
+  {
+    onWall('N', -8.5, 2.35, 0, signPlate('BOSS CHAMBER', 1.5, 0.3, { bg: '#4a2c18', size: 0.5 }), S).position.set(-8.5, 2.35, -4.88);
+    const sM = signPlate('MEETING ROOM', 1.5, 0.3, { bg: '#1d3f8f', size: 0.5 }); sM.position.set(0.5, 2.35, -4.92); S.add(sM);
+    const sP = signPlate('PANTRY  ·  চা', 1.4, 0.3, { bg: '#ff8a1f', size: 0.5 }); sP.position.set(5.0, 2.35, -4.88); S.add(sP);
+    const fun = poster('Phones', 'Away!', 0.8, 1.0); fun.position.set(10.5, 1.65, -4.9); S.add(fun);
+    const fun2 = poster('Work', 'Smart', 0.7, 0.9); fun2.position.set(12.0, 1.65, -4.9); S.add(fun2);
+    for (const [x, k] of [[-15.3, 'palm'], [15.3, 'snake']]) { const p = makePlant(k, 1.0); p.position.set(x, 0, -3.65); S.add(p); }
+    const cl = makeClock(0.22); cl.position.set(-12.5, 2.4, -4.89); D.add(cl);
+  }
+
+  /* ---------- boss chamber ---------- */
+  {
+    const bx = -11.2;
+    pln(S, 5.0, H, M.slats, -15.895, H / 2, -7.5, Math.PI / 2, 2.2, 1.4);
+    pln(S, 3.6, H, M.slats, -13.9, H / 2, -9.895, 0, 1.6, 1.4); pln(S, 3.8, H, M.slats, -7.9, H / 2, -9.895, 0, 1.6, 1.4);
+    const desk = new THREE.Group(); desk.position.set(bx, 0, -7.4);
+    box(desk, 2.4, 0.06, 1.1, M.woodDark, 0, 0.76, 0); for (const sx of [-1, 1]) box(desk, 0.62, 0.73, 0.95, M.woodWarm, sx * 0.85, 0.365, 0);
+    box(desk, 2.3, 0.5, 0.03, M.woodWarm, 0, 0.5, 0.42);
+    const mon = makeMonitor(M.screenSheet); mon.position.set(-0.25, 0.79, -0.15); mon.rotation.y = Math.PI; desk.add(mon); box(desk, 0.45, 0.015, 0.15, M.kb, -0.25, 0.795, 0.18);
+    const pl = signPlate('BOSS', 0.4, 0.1, { bg: '#d4af37', fg: '#3a2a08', size: 0.7 }); pl.position.set(0.5, 0.84, 0.35); pl.rotation.x = -0.4; desk.add(pl);
+    const flag = new THREE.Group(); cyl(flag, 0.06, 0.07, 0.02, M.black, 0, 0.01, 0, 12); cyl(flag, 0.008, 0.008, 0.4, M.chrome, 0, 0.2, 0, 6); box(flag, 0.3, 0.18, 0.004, M.flag, 0.15, 0.32, 0); flag.position.set(0.85, 0.79, -0.25); desk.add(flag);
+    box(desk, 0.25, 0.01, 0.35, M.paper, -0.9, 0.795, 0.05); cyl(desk, 0.04, 0.04, 0.1, M.metalGrey, 0.2, 0.84, -0.2, 10);
+    S.add(desk); obstRect(bx, -7.4, 1.2, 0.55);
+    const cred = new THREE.Group(); cred.position.set(bx, 0, -9.68); box(cred, 2.2, 0.75, 0.45, M.woodWarm, 0, 0.375, 0); box(cred, 2.24, 0.04, 0.48, M.woodDark, 0, 0.77, 0); S.add(cred); obstRect(bx, -9.68, 1.1, 0.25);
+    const bc = makeChair({ exec: true }); bc.position.set(bx, 0, -8.35); bc.rotation.y = 0; D.add(bc); anchors.chairs.push(bc); anchors.props.bossChair = bc;
+    for (const x of [-12.0, -10.4]) { const v = makeChair(); v.position.set(x, 0, -6.1); v.rotation.y = Math.PI + (x > -11 ? 0.1 : -0.1); D.add(v); anchors.chairs.push(v); }
+    for (const z of [-8.6, -6.4]) { const b = makeBookshelf(1.8, 2.1); place(b, -15.7, 0, z, Math.PI / 2); S.add(b); }
+    const sofa = makeSofa(2.2, M.leather); place(sofa, -6.75, 0, -7.6, -Math.PI / 2); S.add(sofa);
+    const ct = makeTable(1.0, 0.55, 0.42, M.woodDark); place(ct, -8.3, 0, -7.6, Math.PI / 2); S.add(ct); cyl(S, 0.04, 0.035, 0.09, M.ceramic, -8.3, 0.46, -7.6, 10);
+    for (const [x, z, k, s] of [[-15.2, -5.6, 'palm', 1.3], [-6.6, -9.5, 'ficus', 1.1], [-14.6, -9.4, 'snake', 1.0]]) { const p = makePlant(k, s); p.position.set(x, 0, z); S.add(p); }
+    onWall('N', -11, 0, 0.12, makeCurtains(2.4, 0.85, 2.7));
+    const ac = makeAC(); onWall('N', -8.0, 2.7, 0.1, ac);
+    const cl = makeClock(0.24); onWall('N', -14.0, 2.4, 0.12, cl, D);
+    const cert = poster('Boss', 'of Year', 0.6, 0.8); onWall('N', -14.0, 1.4, 0.12, cert);
+    const lamp = new THREE.Group(); cyl(lamp, 0.07, 0.08, 0.02, M.black, 0, 0.01, 0, 10); cyl(lamp, 0.01, 0.01, 0.3, M.black, 0, 0.17, 0, 6); cyl(lamp, 0.01, 0.1, 0.1, M.accent, 0, 0.35, 0, 10); lamp.position.set(bx + 0.9, 0.79, -7.8); S.add(lamp);
+    anchors.props.bossDoor = { x: -8.5, z: -5.0 };
+  }
+
+  /* ---------- meeting room ---------- */
+  {
+    const cx = -1.5, cz = -7.5;
+    const tb = makeTable(4.8, 1.4, 0.76, M.woodLight); place(tb, cx, 0, cz); S.add(tb);
+    for (let i = 0; i < 5; i++) {
+      const x = cx - 2.1 + i * 1.05;
+      const a = makeChair(); place(a, x, 0, cz - 1.05, 0); D.add(a); anchors.chairs.push(a);
+      const b = makeChair(); place(b, x, 0, cz + 1.05, Math.PI); D.add(b); anchors.chairs.push(b);
+      box(S, 0.3, 0.012, 0.22, M.paper, x, 0.766, cz - 0.4); box(S, 0.3, 0.012, 0.22, M.paper, x, 0.766, cz + 0.4);
+      cyl(S, 0.035, 0.03, 0.1, M.glass, x + 0.25, 0.81, cz - 0.3, 8);
+    }
+    for (const sx of [-1, 1]) { const e = makeChair(); place(e, cx + sx * 2.95, 0, cz, sx > 0 ? -Math.PI / 2 : Math.PI / 2); D.add(e); anchors.chairs.push(e); }
+    cyl(S, 0.14, 0.14, 0.03, M.black, cx, 0.775, cz, 6);
+    pln(S, 2.4, 1.2, new THREE.MeshStandardMaterial({ map: signTexture(256, 128, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2f6fd6'; g.lineWidth = 3; g.beginPath(); g.moveTo(20, 90); g.lineTo(70, 60); g.lineTo(120, 75); g.lineTo(220, 25); g.stroke(); g.fillStyle = '#1b1f2a'; g.font = `700 20px ${FONT}`; g.fillText('Q4 Plan', 20, 30); }), roughness: 0.3 }), 2.94, 1.55, cz, -Math.PI / 2);
+    box(S, 2.5, 0.05, 0.03, M.alu, 2.935, 0.96, cz);
+    const scr = signPlate('', 2.4, 1.5, { bg: '#f4f4f4' }); onWall('W', -7.5, 1.9, 0.0, scr); scr.position.x = -5.9; scr.rotation.y = Math.PI / 2; box(S, 2.5, 0.06, 0.06, M.black, -5.93, 2.67, cz);
+    box(S, 0.3, 0.12, 0.25, M.ceramic, cx, H - 0.25, cz); cyl(S, 0.01, 0.01, 0.15, M.metalGrey, cx, H - 0.12, cz, 6);
+    box(S, 0.5, 0.8, 2.4, M.woodWarm, 2.7, 0.4, cz); obstRect(2.7, cz, 0.25, 1.2); cyl(S, 0.1, 0.1, 0.3, M.bottle, 2.7, 0.95, cz - 0.6, 12);
+    for (const [x, z] of [[-5.4, -9.4], [2.5, -9.4]]) { const p = makePlant('ficus', 1.0); p.position.set(x, 0, z); S.add(p); }
+    onWall('N', -1.5, 0, 0.12, makeCurtains(3.0, 0.9, 2.7));
+    const cl = makeClock(0.22); onWall('N', 1.9, 2.5, 0.12, cl, D);
+  }
+
+  /* ---------- pantry / tea corner ---------- */
+  {
+    box(S, 8.2, 0.86, 0.6, M.wallBlue, 8.5, 0.43, -9.68); obstRect(8.5, -9.68, 4.1, 0.3); box(S, 8.3, 0.04, 0.66, M.stone, 8.5, 0.88, -9.66);
+    box(S, 3.6, 0.7, 0.35, M.deskWhite, 6.3, 1.95, -9.82);
+    box(S, 0.8, 0.012, 0.42, M.black, 7.0, 0.91, -9.66); cyl(S, 0.012, 0.012, 0.25, M.chrome, 7.0, 1.04, -9.88, 8);
+    box(S, 0.45, 0.28, 0.35, M.steel, 4.9, 1.04, -9.66);                                                // microwave
+    // kettle & tea set
+    const k = new THREE.Group(); cyl(k, 0.1, 0.12, 0.22, M.steel, 0, 0.11, 0, 14); cyl(k, 0.015, 0.03, 0.14, M.steel, 0.14, 0.15, 0, 6).rotation.z = -0.9; k.position.set(9.6, 0.9, -9.7); S.add(k);
+    for (let i = 0; i < 5; i++) { const c = cyl(S, 0.04, 0.03, 0.07, M.ceramic, 10.2 + i * 0.12, 0.945, -9.75, 10); }
+    box(S, 0.5, 0.02, 0.3, M.woodDark, 10.45, 0.91, -9.55); box(S, 0.3, 0.3, 0.26, M.paper, 11.3, 1.05, -9.8); cyl(S, 0.09, 0.09, 0.2, M.accent, 11.75, 1.0, -9.75, 12);
+    box(S, 0.35, 0.4, 0.32, M.darkGrey, 11.2, 1.1, -9.62);
+    const fr = new THREE.Group(); box(fr, 0.8, 1.8, 0.7, M.steel, 0, 0.9, 0); box(fr, 0.02, 1.7, 0.01, M.black, 0, 0.9, 0.355); box(fr, 0.03, 0.4, 0.03, M.chrome, 0.3, 1.2, 0.37); fr.position.set(12.9, 0, -9.55); S.add(fr); obstRect(12.9, -9.55, 0.4, 0.35, true);
+    const sg = signPlate('TEA CORNER · চা', 2.2, 0.5, { bg: '#2b1a10', fg: '#ffd27a', size: 0.46 }); sg.position.set(10.2, 2.2, -9.88); S.add(sg);
+    for (const x of [9.0, 12.5]) {
+      const t = new THREE.Group(); cyl(t, 0.55, 0.55, 0.04, M.deskWhite, 0, 0.74, 0, 24); cyl(t, 0.04, 0.04, 0.72, M.darkGrey, 0, 0.36, 0, 8); cyl(t, 0.25, 0.25, 0.03, M.darkGrey, 0, 0.015, 0, 16); t.position.set(x, 0, -6.9); S.add(t); obstCircle(x, -6.9, 0.55);
+      for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU + 0.5; const s = new THREE.Group(); cyl(s, 0.17, 0.17, 0.05, M.accent, 0, 0.5, 0, 14); cyl(s, 0.025, 0.025, 0.48, M.metalGrey, 0, 0.25, 0, 6); cyl(s, 0.14, 0.14, 0.02, M.darkGrey, 0, 0.01, 0, 12); s.position.set(x + Math.cos(a) * 0.85, 0, -6.9 + Math.sin(a) * 0.85); S.add(s); obstCircle(s.position.x, s.position.z, 0.2); }
+      cyl(S, 0.04, 0.04, 0.07, M.ceramic, x, 0.79, -6.9, 8);
+    }
+    const wd = makeDispenser(); place(wd, 15.55, 0, -8.2, -Math.PI / 2); S.add(wd);
+    const bin = new THREE.Group(); cyl(bin, 0.17, 0.14, 0.45, M.metalGrey, 0, 0.225, 0, 12); bin.position.set(15.4, 0, -6.2); S.add(bin); obstCircle(15.4, -6.2, 0.2);
+    for (const [x, z, k2, s] of [[3.6, -9.5, 'snake', 1.0], [15.3, -5.7, 'ficus', 1.0]]) { const p = makePlant(k2, s); p.position.set(x, 0, z); S.add(p); }
+    const cl = makeClock(0.22); onWall('E', -7.5, 2.4, 0.12, cl, D);
+    const nb = new THREE.Group(); box(nb, 1.2, 0.8, 0.03, M.woodLight, 0, 0, 0); box(nb, 0.2, 0.25, 0.005, M.paper, -0.3, 0.1, 0.02); box(nb, 0.2, 0.25, 0.005, M.accent, 0.1, -0.1, 0.02); onWall('E', -6.3, 1.7, 0.12, nb);
+  }
+
+  /* ---------- lighting rig ---------- */
+  const sun = new THREE.DirectionalLight(0xfff0d2, 3.2);
+  sun.position.set(22, 34, 26); sun.target.position.set(0, 0, 0);
+  sun.castShadow = true;
+  Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 110 });
+  sun.shadow.mapSize.set(opts.shadowSize || 2048, opts.shadowSize || 2048);
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
+  LIGHTS.add(sun, sun.target);
+  const hemi = new THREE.HemisphereLight(0xe6f0ff, 0x9a9585, 0.55); LIGHTS.add(hemi);
+
+  const lamps = [];
+  const lamp = (x, y, z, i = 28, dist = 11) => { const l = new THREE.PointLight(0xfff1d8, i, dist, 2); l.position.set(x, y, z); LIGHTS.add(l); lamps.push({ l, base: i }); return l; };
+  lamp(0, 2.85, 1.0); lamp(9.0, 2.85, 1.0); lamp(0, 2.85, 6.0); lamp(9.0, 2.85, 6.0);      // office
+  lamp(-11, 2.8, 4.5, 26);                                                                  // reception
+  lamp(-8, 2.8, -4, 14, 9); lamp(8, 2.8, -4, 14, 9);                                        // corridor
+  lamp(-11, 2.8, -7.5, 24, 9); lamp(-1.5, 2.8, -7.5, 24, 9); lamp(9.5, 2.8, -7.5, 26, 10); // rooms
+  const bossSpot = new THREE.SpotLight(0xffe2b0, 40, 8, 0.6, 0.6, 2); bossSpot.position.set(-11.2, 3.1, -6.2); bossSpot.target.position.set(-11.2, 0.8, -7.8); LIGHTS.add(bossSpot, bossSpot.target);
+  lamps.push({ l: bossSpot, base: 40 });
+
+  const MODES = {
+    day: { bg: 0xbfe0f7, sun: [0xfff0d2, 3.2, [22, 34, 26]], hemi: [0xe6f0ff, 0x9a9585, 0.55], lamp: 0.55, fix: 0xfff6e0, env: 0.45, exposure: 1.0, lampColor: 0xfff1d8 },
+    evening: { bg: 0xf2a06a, sun: [0xff9a55, 2.0, [30, 11, 12]], hemi: [0xffc9a0, 0x50404a, 0.4], lamp: 0.95, fix: 0xffe2b0, env: 0.25, exposure: 1.05, lampColor: 0xffd9a0 },
+    night: { bg: 0x0a1024, sun: [0x6f8cff, 0.3, [10, 30, 10]], hemi: [0x1d2a55, 0x07070d, 0.2], lamp: 1.25, fix: 0xfff6e0, env: 0.07, exposure: 1.1, lampColor: 0xfff1d8 },
+    alarm: { bg: 0x1a0708, sun: [0xff2a1a, 0.15, [10, 30, 10]], hemi: [0x551111, 0x120404, 0.25], lamp: 1.1, fix: 0xff5a4a, env: 0.05, exposure: 1.0, lampColor: 0xff2a1a },
+  };
+  let mode = 'day', alarmT = 0;
+  function setLightMode(name) {
+    const m = MODES[name]; if (!m) return null; mode = name;
+    sun.color.set(m.sun[0]); sun.intensity = m.sun[1]; sun.position.set(...m.sun[2]);
+    hemi.color.set(m.hemi[0]); hemi.groundColor.set(m.hemi[1]); hemi.intensity = m.hemi[2];
+    for (const { l, base } of lamps) { l.color.set(m.lampColor); l.intensity = base * m.lamp; }
+    M.lightEm.color.set(m.fix);
+    return { bg: m.bg, env: m.env, exposure: m.exposure };
+  }
+  function setShadows(on) { sun.castShadow = on; }
+  function setRoof(on) { CEIL.visible = on; }
+
+  /* ---------- collect obstacles for navigation / player collision ---------- */
+  S.traverse((o) => {
+    const t = o.userData.obst; if (!t || o.parent !== S) return;
+    if (t.r) { obstCircle(o.position.x, o.position.z, t.r); return; }
+    const c = Math.abs(Math.cos(o.rotation.y)), sn = Math.abs(Math.sin(o.rotation.y));
+    obstRect(o.position.x, o.position.z, c * t.hw + sn * t.hd, sn * t.hw + c * t.hd, !!t.tall);
+  });
+  for (const ch of anchors.chairs) obstCircle(ch.position.x, ch.position.z, 0.3);
+
+  /* ---------- finalize: merge statics, shadow flags ---------- */
+  consolidate(S);
+  consolidate(CEIL);
+  for (const m of CEIL.children) { m.castShadow = m.material === M.ceiling; m.receiveShadow = false; }
+  for (const c of anchors.chairs) c.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  for (const d of Object.values(anchors.doors)) for (const p of d.pivots) p.traverse((o) => { if (o.isMesh) { o.castShadow = !o.material.transparent; o.receiveShadow = true; } });
+
+  /* ---------- camera presets & spawn anchors ---------- */
+  anchors.views = {
+    overview: { pos: [0, 30, 27], target: [0, 0, 1], roof: false },
+    entrance: { pos: [-11, 1.7, 19], target: [-11, 1.4, 8], roof: true },
+    reception: { pos: [-7.5, 2.0, 9.2], target: [-12.5, 1.1, 0], roof: true },
+    office: { pos: [-4, 2.4, 9.0], target: [8, 0.9, 1], roof: true },
+    corridor: { pos: [-15, 1.6, -4], target: [15, 1.4, -4], roof: true },
+    boss: { pos: [-6.6, 2.1, -5.6], target: [-12.5, 1.0, -8], roof: true },
+    meeting: { pos: [2.4, 2.1, -5.6], target: [-2, 0.9, -8], roof: true },
+    pantry: { pos: [4.0, 2.2, -5.6], target: [11, 1.0, -8.5], roof: true },
+  };
+  anchors.entrancePoint = new THREE.Vector3(-11, 0, 10.5);
+  anchors.exitPoint = new THREE.Vector3(13, 0, 10.5);
+  anchors.bossSpawn = new THREE.Vector3(-8.5, 0, -6.0);
+  anchors.escapeLane = new THREE.Vector3(9.4, 0, 9.0);
+  anchors.walkStart = { pos: [-11, 1.65, 8.5], yaw: 0 };
+  anchors.chamber = { x: -8.5, z: -6.0, face: -2.4 };          // boss home spot (inside his door, facing his desk)
+  anchors.pois = {
+    reception: [{ x: -11.0, z: 5.8, face: 0 }, { x: -8.2, z: 5.0, face: Math.PI / 2 }, { x: -12.5, z: 0.6, face: 0 }],
+    meeting: [{ x: -5.3, z: -7.5, face: Math.PI / 2 }],
+    pantry: [{ x: 10.2, z: -8.55, face: Math.PI }, { x: 10.75, z: -6.0, face: Math.PI }],
+  };
+  anchors.wanderRect = { x0: -5.5, x1: 15.0, z0: -2.3, z1: 9.4 };
+
+  /* ---------- per-frame update ---------- */
+  const tmpDate = new Date();
+  function update(dt, t) {
+    tmpDate.setTime(Date.now());
+    const h = tmpDate.getHours() % 12, mi = tmpDate.getMinutes(), s = tmpDate.getSeconds();
+    for (const c of anchors.clocks) {
+      c.hh.rotation.z = -((h + mi / 60) / 12) * TAU; c.mh.rotation.z = -((mi + s / 60) / 60) * TAU; c.sh.rotation.z = -(s / 60) * TAU;
+    }
+    for (const d of Object.values(anchors.doors)) for (const p of d.pivots) {
+      const target = p.userData.base + p.userData.dir * d.open * d.openAngle;
+      p.rotation.y += (target - p.rotation.y) * Math.min(1, dt * 6);
+    }
+    if (mode === 'alarm') { alarmT += dt; const k = 0.6 + 0.4 * Math.sin(alarmT * 6); for (const { l, base } of lamps) l.intensity = base * 1.1 * k; }
+  }
+  function setDoor(name, open) { if (anchors.doors[name]) anchors.doors[name].open = open ? 1 : 0; }
+  function toggleDoor(name) { const d = anchors.doors[name]; if (d) d.open = d.open ? 0 : 1; }
+
+  setLightMode('day');
+  return { root, anchors, colliders, obstacles, update, setLightMode, setShadows, setRoof, setDoor, toggleDoor, ceiling: CEIL, sun, hemi, lamps, MODES };
+}
+
+
+return { H, buildOffice, consolidate };
+})();
+const __m_character = (() => {
+/* character.js — cartoon characters (Boss + seated employees), procedural rig & animation.
+   Boss look follows the reference sheet: cream panjabi with blue embroidered collar/placket,
+   black trousers, brown loafers, curly black hair, round glasses, thick black beard, round belly. */
+
+const { consolidate } = __m_office;
+const TAU = Math.PI * 2;
+const L1 = 0.4, L2 = 0.4, ANK = 0.07, HIP_H = L1 + L2 + ANK, LEFF = 0.74;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function mulberry(seed) { let a = seed >>> 0; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+/* ---------------------------------------------------------------- textures */
+let TX = null;
+function cv(w, h, draw, repeat) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function lattice(g, x0, x1, h, step) {
+  g.fillStyle = '#9dbfe8'; g.fillRect(x0, 0, x1 - x0, h);
+  g.strokeStyle = '#3d6cb2'; g.lineWidth = 2;
+  for (let y = 0; y < h + step; y += step) for (let x = x0; x < x1 + step; x += step) {
+    const ox = ((y / step) % 2) * (step / 2);
+    g.beginPath(); g.moveTo(x + ox, y - step / 2); g.lineTo(x + ox + step / 2, y); g.lineTo(x + ox, y + step / 2); g.lineTo(x + ox - step / 2, y); g.closePath(); g.stroke();
+  }
+}
+function textures() {
+  if (TX) return TX;
+  TX = {};
+  TX.placket = cv(128, 256, (g, w, h) => {
+    g.fillStyle = '#ece9df'; g.fillRect(0, 0, w, h);
+    g.save(); g.beginPath(); g.rect(0, 0, 46, h); g.rect(w - 46, 0, 46, h); g.clip(); lattice(g, 0, w, h, 22); g.restore();
+    g.fillStyle = '#ece9df'; g.fillRect(46, 0, w - 92, h);
+    g.fillStyle = '#c9c5b8'; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(w / 2, 34 + i * 46, 6, 0, TAU); g.fill(); }
+  });
+  TX.collar = cv(256, 32, (g, w, h) => { lattice(g, 0, w, h, 16); }, true);
+  return TX;
+}
+
+/* --------------------------------------------------------------- materials */
+const MC = new Map();
+function mat(key, color, o = {}) {
+  if (!MC.has(key)) MC.set(key, new THREE.MeshStandardMaterial({ color, roughness: 0.7, metalness: 0, ...o }));
+  return MC.get(key);
+}
+
+/* -------------------------------------------------------------------- poses
+   [sLx, sLz, eL, eLin, sRx, sRz, eR, eRin, lean, headPitch, swing]
+   x: negative = forward lift, z: abduction, e: elbow flexion, in: forearm turned inward */
+const POSES = {
+  relaxed: [0, 0.14, 0.18, 0, 0, 0.14, 0.18, 0, 0, 0, 1],
+  behind: [0.55, 0.2, 0.7, 0.9, 0.55, 0.2, 0.7, 0.9, 0.04, 0, 0.15],
+  hips: [0.25, 0.62, 1.45, 0.9, 0.25, 0.62, 1.45, 0.9, 0, 0, 0.3],
+  chin: [-0.55, 0.05, 1.5, 0.5, -0.85, 0.1, 2.1, 0.2, 0.06, 0.08, 0],
+  talk: [-0.3, 0.25, 0.9, 0.2, -0.7, 0.3, 1.2, 0.1, 0.03, 0, 0.2],
+  point: [0.25, 0.62, 1.45, 0.9, -1.5, 0.05, 0.05, 0, 0.08, 0, 0],
+  angry: [-0.6, 0.35, 1.4, 0.3, -0.6, 0.35, 1.4, 0.3, 0.14, 0.12, 0],
+  wave: [0, 0.14, 0.18, 0, 0, 2.35, 0.6, 0, 0, 0, 0.3],
+  type: [-0.95, 0.12, 1.15, 0.1, -0.95, 0.12, 1.15, 0.1, 0.12, 0.18, 0],
+  phone: [-0.7, 0.1, 1.3, 0.5, -0.9, 0.1, 2.0, 0.2, 0.18, 0.4, 0],
+  sleep: [-0.1, 1.5, 2.2, 0.5, -0.1, 1.5, 2.2, 0.5, -0.25, -0.45, 0],
+};
+const EXPR = { happy: [-0.12, 0.124, 0.3], focus: [0.14, 0.12, 0.0], angry: [0.58, 0.104, 0.9], scared: [-0.35, 0.135, 0.5] };
+const RED = new THREE.Color(0xd9503a);
+
+/* =================================================================== build */
+function makeCharacter(o = {}) {
+  const boss = !!o.boss, sc = o.scale ?? (boss ? 0.86 : 0.8), fat = o.fat ?? (boss ? 1.0 : 0.8);
+  const rng = mulberry(o.seed ?? 7), tx = textures();
+  const shirt = mat('shirt' + (o.shirt ?? 0xeceae2), o.shirt ?? 0xeceae2, { roughness: 0.85 });
+  const pants = mat('pants' + (o.pants ?? 0x17181c), o.pants ?? 0x17181c, { roughness: 0.8 });
+  const shoeM = mat('shoe', 0x4a2a1c, { roughness: 0.35 });
+  const hairM = mat('hair' + (o.hair ?? 0x0e0e12), o.hair ?? 0x0e0e12, { roughness: 0.55 });
+  const baseSkin = new THREE.Color(o.skin ?? 0xc98a5e);
+  const skin = new THREE.MeshStandardMaterial({ color: baseSkin.clone(), roughness: 0.62 });
+  const embM = new THREE.MeshStandardMaterial({ map: tx.placket, roughness: 0.8 });
+  const collarM = new THREE.MeshStandardMaterial({ map: tx.collar, roughness: 0.8, side: THREE.DoubleSide });
+  const white = mat('white', 0xfafafa, { roughness: 0.4 }), black = mat('blk', 0x0b0b0d, { roughness: 0.4 });
+  const dark = mat('mouth', 0x4a1417, { roughness: 0.6 }), frame = mat('frame', 0x16171b, { roughness: 0.35, metalness: 0.4 });
+
+  const mk = (g, m) => new THREE.Mesh(g, m);
+  const sph = (p, r, m, x, y, z, sx = 1, sy = 1, sz = 1) => { const q = mk(new THREE.SphereGeometry(r, 14, 10), m); q.position.set(x, y, z); q.scale.set(sx, sy, sz); p.add(q); return q; };
+  const cyl = (p, rt, rb, h, m, x, y, z, seg = 14) => { const q = mk(new THREE.CylinderGeometry(rt, rb, h, seg), m); q.position.set(x, y, z); p.add(q); return q; };
+  const grp = (p, x = 0, y = 0, z = 0) => { const q = new THREE.Group(); q.position.set(x, y, z); p.add(q); return q; };
+
+  const root = new THREE.Group(); root.scale.setScalar(sc);
+  const hips = grp(root, 0, HIP_H, 0), torso = grp(hips);
+
+  /* --- tunic (panjabi): lathe body + embroidered placket + collar --- */
+  const prof = [[0.001, -0.31], [0.3, -0.31], [0.31, -0.15], [0.31, 0], [0.355, 0.2], [0.34, 0.38], [0.3, 0.52], [0.24, 0.62], [0.14, 0.69], [0.001, 0.73]].map(([r, y]) => [r * fat, y]);
+  const rAt = (y) => { for (let i = 0; i < prof.length - 1; i++) { const [r0, y0] = prof[i], [r1, y1] = prof[i + 1]; if (y >= y0 && y <= y1) return r0 + ((r1 - r0) * (y - y0)) / (y1 - y0 || 1); } return 0.1; };
+  const bodyG = grp(torso);
+  { const lg = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 28); lg.scale(1, 1, 1.08); bodyG.add(mk(lg, shirt)); }
+  { // embroidered placket following the belly curve
+    const rows = 16, cols = 6, pos = [], uv = [], idx = [];
+    for (let r = 0; r <= rows; r++) {
+      const t = r / rows, y = 0.675 - t * 0.55, hw = 0.075 * fat * (t < 0.82 ? 1 : (1 - t) / 0.18), rr = rAt(y);
+      for (let c = 0; c <= cols; c++) {
+        const u = (c / cols) * 2 - 1, x = u * hw, zz = Math.sqrt(Math.max(0, rr * rr * 1.1664 * (1 - (x * x) / (rr * rr)))) + 0.006;
+        pos.push(x, y, zz); uv.push(c / cols, 1 - t);
+      }
+    }
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const a = r * (cols + 1) + c, b = a + 1, d = a + cols + 1, e = d + 1; idx.push(a, d, b, b, d, e); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx); g.computeVertexNormals(); bodyG.add(mk(g, embM));
+  }
+  { const c = cyl(bodyG, 0.118 * fat + 0.02, 0.135 * fat + 0.02, 0.06, collarM, 0, 0.7, 0.01, 22); c.scale.z = 1.05; }
+  cyl(bodyG, 0.075, 0.085, 0.12, skin, 0, 0.76, 0, 12);
+  sph(bodyG, 0.105, shirt, 0.3 * fat + 0.02, 0.58, 0); sph(bodyG, 0.105, shirt, -0.3 * fat - 0.02, 0.58, 0);
+  consolidate(bodyG);
+
+  /* --- arms --- */
+  const arm = (sgn) => {
+    const sh = grp(torso, sgn * (0.3 * fat + 0.02), 0.58, 0);
+    const ua = grp(sh); cyl(ua, 0.085, 0.075, 0.3, shirt, 0, -0.15, 0); consolidate(ua);
+    const el = grp(sh, 0, -0.3, 0); el.rotation.order = 'YXZ'; sph(el, 0.075, shirt, 0, 0, 0);
+    const fa = grp(el); cyl(fa, 0.07, 0.063, 0.26, shirt, 0, -0.13, 0); cyl(fa, 0.067, 0.067, 0.035, collarM, 0, -0.255, 0, 12);
+    sph(fa, 0.064, skin, 0, -0.32, 0, 1, 1.2, 0.85); sph(fa, 0.026, skin, -sgn * 0.05, -0.3, 0.03); consolidate(fa);
+    return { sh, el };
+  };
+  const aL = arm(1), aR = arm(-1);
+  let phone = null;
+  if (!boss) { phone = mk(new THREE.BoxGeometry(0.05, 0.1, 0.012), mat('phone', 0x14161c, { roughness: 0.3 })); phone.position.set(0, -0.34, 0.05); phone.visible = false; phone.userData.keep = true; aR.el.add(phone); }
+
+  /* --- legs --- */
+  const leg = (sgn) => {
+    const hp = grp(hips, sgn * 0.13, 0, 0);
+    const th = grp(hp); cyl(th, 0.115, 0.09, 0.4, pants, 0, -0.2, 0, 14); consolidate(th);
+    const kn = grp(hp, 0, -L1, 0); sph(kn, 0.09, pants, 0, 0, 0);
+    const sn = grp(kn); cyl(sn, 0.088, 0.075, 0.4, pants, 0, -0.2, 0, 14); sph(sn, 0.082, pants, 0, -0.38, 0, 1, 0.6, 1); consolidate(sn);
+    const ft = grp(kn, 0, -L2, 0); sph(ft, 0.08, shoeM, 0, -0.04, 0.05, 1, 0.7, 2.1); cyl(ft, 0.07, 0.075, 0.012, black, 0, -0.068, 0.05, 10); consolidate(ft);
+    return { hp, kn, ft };
+  };
+  const lL = leg(1), lR = leg(-1);
+
+  /* --- head --- */
+  const neck = grp(torso, 0, 0.74, 0), head = neck;
+  const hb = grp(head, 0, 0.22, 0), face = grp(head, 0, 0.22, 0);
+  const R = 0.235;
+  sph(hb, R, skin, 0, 0, 0, 1, 1.06, 1);
+  for (const s of [-1, 1]) sph(hb, 0.05, skin, s * 0.232, -0.01, 0, 0.5, 1, 0.8);
+  sph(hb, 0.05, skin, 0, -0.005, 0.235, 1, 0.9, 1);
+  for (const s of [-1, 1]) { sph(hb, 0.056, white, s * 0.087, 0.045, 0.19); sph(hb, 0.028, black, s * 0.087, 0.045, 0.236); }
+  for (const s of [-1, 1]) { const t = mk(new THREE.TorusGeometry(0.079, 0.009, 6, 20), frame); t.position.set(s * 0.087, 0.045, 0.248); hb.add(t); const a = mk(new THREE.BoxGeometry(0.01, 0.01, 0.22), frame); a.position.set(s * 0.17, 0.05, 0.14); hb.add(a); }
+  { const b = mk(new THREE.BoxGeometry(0.035, 0.009, 0.009), frame); b.position.set(0, 0.052, 0.25); hb.add(b); }
+  if (o.beard ?? boss) { // thick black beard + moustache
+    const bd = mk(new THREE.SphereGeometry(0.258, 20, 12, 0, TAU, Math.PI * 0.5, Math.PI * 0.5), hairM); bd.position.set(0, -0.03, 0); bd.scale.set(1.0, 1.05, 1.04); hb.add(bd);
+    sph(hb, 0.1, hairM, 0, -0.2, 0.12, 1.2, 0.9, 0.9);
+    for (const s of [-1, 1]) { sph(hb, 0.04, hairM, s * 0.04, -0.043, 0.252, 1.7, 0.75, 0.8); sph(hb, 0.06, hairM, s * 0.2, -0.05, 0.06, 0.7, 1.3, 1); }
+  }
+  // curly hair: cap + many curls
+  { const cap = mk(new THREE.SphereGeometry(0.25, 24, 14, 0, TAU, 0, 1.18), hairM); cap.rotation.x = -0.32; cap.position.y = 0.01; cap.scale.y = 1.06; hb.add(cap); }
+  const curls = boss ? 46 : 14, cr = boss ? 0.052 : 0.04;
+  for (let i = 0; i < curls; i++) {
+    const th = Math.acos(1 - rng() * 1.55), ph = rng() * TAU;
+    const x = Math.sin(th) * Math.sin(ph), y = Math.cos(th), z = Math.sin(th) * Math.cos(ph);
+    if (z > 0.2 && y < 0.62) continue;
+    const rad = 0.245 + rng() * 0.02, s = cr + rng() * cr * 0.7;
+    sph(hb, s, hairM, x * rad, y * rad * 1.06 + 0.01, z * rad);
+  }
+  if (o.headphones) {
+    const band = mk(new THREE.TorusGeometry(0.255, 0.014, 6, 20, Math.PI), mat('hp', 0x1b2a4a, { roughness: 0.5 })); band.position.y = 0.0; hb.add(band);
+    for (const s of [-1, 1]) { const c = cyl(hb, 0.065, 0.065, 0.05, mat('hp', 0x1b2a4a), s * 0.255, 0, 0, 14); c.rotation.z = Math.PI / 2; }
+  }
+  consolidate(hb);
+
+  /* --- expressive parts (separate meshes) --- */
+  const browM = hairM;
+  const brows = [-1, 1].map((s) => { const b = mk(new THREE.BoxGeometry(0.1, 0.024, 0.03), browM); b.position.set(s * 0.087, 0.124, 0.214); face.add(b); return b; });
+  const mouthArc = mk(new THREE.TorusGeometry(0.052, 0.011, 6, 14, Math.PI), dark); mouthArc.position.set(0, -0.066, boss ? 0.262 : 0.226); mouthArc.rotation.z = Math.PI; face.add(mouthArc);
+  const mouthOpen = mk(new THREE.SphereGeometry(0.05, 12, 8), dark); mouthOpen.position.set(0, -0.085, boss ? 0.258 : 0.222); mouthOpen.scale.set(1.05, 0.6, 0.3); mouthOpen.visible = false; face.add(mouthOpen);
+  const teeth = mk(new THREE.BoxGeometry(0.075, 0.017, 0.01), white); teeth.position.set(0, -0.064, boss ? 0.272 : 0.236); teeth.visible = false; face.add(teeth);
+
+  /* --- shadows --- */
+  root.traverse((q) => { if (q.isMesh) { q.castShadow = boss; q.receiveShadow = true; } });
+
+  /* ------------------------------------------------------------ animation */
+  const c = {
+    root, hips, torso, head, boss, scale: sc, skin, anger: 0, seat: null, phase: 0, t: rng() * 10, walkAmt: 0, phone,
+    cur: POSES.relaxed.slice(), expr: [-0.12, 0.124, 0.3], headYaw: 0, headPitch: 0, mouth: 0.3,
+  };
+  c.sit = (y, z = 0.1) => { c.seat = { y, z }; };
+  c.stand = () => { c.seat = null; };
+
+  /** inp: { dt, pose, expr, speed(m/s world), moved(m world), turn(rad/s), look:{yaw,pitch}, talk, anger } */
+  c.update = (dt, inp) => {
+    c.t += dt; const t = c.t, k = 1 - Math.exp(-dt * 9);
+    const P = POSES[inp.pose] || POSES.relaxed, cur = c.cur;
+    for (let i = 0; i < 11; i++) cur[i] += (P[i] - cur[i]) * k;
+
+    // walking amplitude + phase driven by distance travelled → no foot sliding
+    const speed = inp.speed || 0, turning = Math.abs(inp.turn || 0);
+    let target = clamp(speed / 1.2, 0, 1.3); if (speed < 0.15 && turning > 0.6) target = 0.35;
+    if (c.seat) target = 0;
+    c.walkAmt += (target - c.walkAmt) * (1 - Math.exp(-dt * 8));
+    const W = c.walkAmt, A = 0.5 * Math.min(W, 1.15);
+    if (W > 0.02) {
+      const dist = speed >= 0.15 ? (inp.moved || 0) / sc : turning * dt * 0.22;
+      c.phase += clamp((Math.PI * dist) / (2 * LEFF * Math.max(A, 0.25)), 0, 0.5);
+    }
+    const ph = c.phase;
+
+    // arms
+    const sw = cur[10] * W, ang = inp.pose;
+    let xL = 0, xR = 0, eL = 0, eR = 0, zR = 0;
+    if (ang === 'talk') { xR = Math.sin(t * 3) * 0.25; eR = Math.sin(t * 4.4) * 0.35; xL = Math.sin(t * 2.3 + 1) * 0.12; }
+    else if (ang === 'angry') { xL = Math.sin(t * 14) * 0.12; xR = Math.sin(t * 14 + 1) * 0.12; eL = Math.sin(t * 11) * 0.12; }
+    else if (ang === 'point') xR = Math.sin(t * 6) * 0.04;
+    else if (ang === 'wave') zR = Math.sin(t * 7) * 0.4;
+    else if (ang === 'type') { xL = Math.sin(t * 9) * 0.05; eL = Math.sin(t * 13) * 0.1; xR = Math.sin(t * 10 + 2) * 0.05; eR = Math.sin(t * 12) * 0.1; }
+    else if (ang === 'sleep') { eL = Math.sin(t * 1.5) * 0.03; }
+    const swing = 0.55 * sw * Math.sin(ph);
+    aL.sh.rotation.set(cur[0] + xL + swing, 0, cur[1]);
+    aR.sh.rotation.set(cur[4] + xR - swing, 0, -(cur[5] + zR));
+    aL.el.rotation.set(-(cur[2] + eL + 0.25 * W * (1 - Math.cos(ph)) * 0.5), -cur[3], 0);
+    aR.el.rotation.set(-(cur[6] + eR + 0.25 * W * (1 + Math.cos(ph)) * 0.5), cur[7], 0);
+    if (phone) phone.visible = ang === 'phone';
+
+    // legs + ground contact
+    if (c.seat) {
+      const cp = clamp((c.seat.y - L2 - ANK) / L1, -1, 1), phi = Math.acos(cp);
+      for (const [l, s] of [[lL, 1], [lR, -1]]) { l.hp.rotation.set(-phi, 0, s * 0.06); l.kn.rotation.set(phi, 0, 0); l.ft.rotation.x = 0; }
+      hips.position.set(0, c.seat.y, c.seat.z);
+    } else {
+      let maxLen = 0;
+      for (const [l, off] of [[lL, 0], [lR, Math.PI]]) {
+        const p = ph + off, phi = A * Math.sin(p), sg = Math.max(0, Math.cos(p));
+        const kb = 0.05 + 0.9 * (A / 0.5) * Math.pow(sg, 1.5);
+        l.hp.rotation.set(-phi, 0, 0); l.kn.rotation.set(kb, 0, 0); l.ft.rotation.x = phi - kb - 0.22 * sg * (A / 0.5);
+        const len = L1 * Math.cos(phi) + L2 * Math.cos(phi - kb) + ANK; if (len > maxLen) maxLen = len;
+      }
+      hips.position.set(Math.sin(ph) * 0.015 * W, maxLen, 0);
+    }
+
+    // torso
+    const sh = inp.anger > 0.5 ? Math.sin(t * 38) * 0.006 : 0;
+    torso.rotation.set(cur[8] + 0.04 * Math.min(W, 1), Math.sin(ph) * 0.1 * W, Math.sin(ph) * 0.03 * W - clamp((inp.turn || 0) * 0.02, -0.08, 0.08));
+    torso.scale.y = 1 + Math.sin(t * 2) * 0.008; torso.position.x = sh;
+
+    // head look
+    const lk = inp.look || { yaw: 0, pitch: 0 }, k2 = 1 - Math.exp(-dt * 7);
+    c.headYaw += (clamp(lk.yaw, -1.1, 1.1) - c.headYaw) * k2; c.headPitch += (clamp(lk.pitch, -0.4, 0.4) - c.headPitch) * k2;
+    head.rotation.set(c.headPitch + cur[9], c.headYaw - torso.rotation.y * 0.5, 0);
+
+    // face
+    const E = EXPR[inp.expr] || EXPR.happy, ex = c.expr;
+    for (let i = 0; i < 3; i++) ex[i] += (E[i] - ex[i]) * k;
+    let mouth = ex[2]; if (inp.talk) mouth = Math.min(1, mouth + 0.4 * Math.abs(Math.sin(t * 13)));
+    brows[0].rotation.z = -ex[0]; brows[1].rotation.z = ex[0]; brows[0].position.y = brows[1].position.y = ex[1];
+    const open = mouth >= 0.12; mouthOpen.visible = open; teeth.visible = open && mouth > 0.2; mouthArc.visible = !open;
+    mouthOpen.scale.y = 0.15 + 0.85 * mouth * 0.9; mouthArc.scale.y = ex[0] > 0.1 ? 0.3 : 1;
+    c.anger += ((inp.anger || 0) - c.anger) * k;
+    skin.color.copy(baseSkin).lerp(RED, 0.45 * c.anger);
+  };
+  return c;
+}
+
+/* ================================================================ employees */
+const SHIRTS = [0x24347a, 0x1f8a46, 0x7b1f3d, 0x22252b, 0x1e7f86, 0xd9d4c8, 0x4a3a8c];
+const SKINS = [0xc98a5e, 0xb9794d, 0xd39a6d, 0xa66a43];
+function makeEmployee(i, activity) {
+  const r = mulberry(1000 + i * 31);
+  return makeCharacter({
+    boss: false, seed: 100 + i, shirt: SHIRTS[Math.floor(r() * SHIRTS.length)], pants: r() < 0.55 ? 0xeeeeea : 0x1d2026,
+    skin: SKINS[Math.floor(r() * SKINS.length)], scale: 0.76 + r() * 0.1, fat: 0.72 + r() * 0.12, beard: r() < 0.25, headphones: r() < 0.5 && activity !== 'sleep',
+  });
+}
+
+return { POSES, makeCharacter, makeEmployee };
+})();
+const __m_boss = (() => {
+/* boss.js — glue: Boss character + AI brain + employees + doors + lighting + sound + UI hooks */
+
+const { NavGrid } = __m_nav;
+const { BossBrain, S } = __m_bossbrain;
+const { makeCharacter, makeEmployee } = __m_character;
+const wrap = (a) => { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
+const TAU = Math.PI * 2;
+const LABEL = { IDLE: 'Idle', WALKING: 'Walking', PATROLLING: 'Patrolling', OBSERVING: 'Observing', TALKING: 'Talking', ANGRY: 'ANGRY!', CHASING_PLAYER: 'Chasing player', RETURNING_TO_CHAMBER: 'Returning to chamber' };
+
+/* ------------------------------------------------------------------- sound */
+class Sfx {
+  constructor() { this.ctx = null; this.on = true; this.sirenNodes = null; }
+  unlock() {
+    if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  }
+  growl() {
+    if (!this.on || !this.ctx) return; const c = this.ctx, t = c.currentTime;
+    const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.7);
+    const lfo = c.createOscillator(); lfo.frequency.value = 26; const lg = c.createGain(); lg.gain.value = 20; lfo.connect(lg); lg.connect(o.frequency);
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
+    for (const f of [700, 1250]) { const b = c.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = 3; o.connect(b); b.connect(g); }
+    g.connect(c.destination); o.start(t); lfo.start(t); o.stop(t + 0.85); lfo.stop(t + 0.85);
+  }
+  hey() {
+    if (!this.on || !this.ctx) return; const c = this.ctx, t = c.currentTime;
+    const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(190, t); o.frequency.linearRampToValueAtTime(260, t + 0.12); o.frequency.linearRampToValueAtTime(170, t + 0.3);
+    const b = c.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = 900; b.Q.value = 2.5;
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+    o.connect(b); b.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.36);
+  }
+  siren(on) {
+    if (!this.ctx) return;
+    if (on && this.on && !this.sirenNodes) {
+      const c = this.ctx, o = c.createOscillator(), l = c.createOscillator(), lg = c.createGain(), g = c.createGain();
+      o.type = 'square'; o.frequency.value = 760; l.frequency.value = 1.6; lg.gain.value = 170; l.connect(lg); lg.connect(o.frequency); g.gain.value = 0.025;
+      o.connect(g); g.connect(c.destination); o.start(); l.start(); this.sirenNodes = { o, l, g };
+    } else if (!on && this.sirenNodes) { const n = this.sirenNodes; this.sirenNodes = null; try { n.o.stop(); n.l.stop(); } catch (e) { /* already stopped */ } }
+  }
+  speak(bn, en, angry) {
+    if (!this.on || !('speechSynthesis' in window)) return;
+    try {
+      const vs = speechSynthesis.getVoices(), bv = vs.find((v) => /^bn/i.test(v.lang)), ev = vs.find((v) => /^en/i.test(v.lang));
+      const u = new SpeechSynthesisUtterance(bv ? bn : en); const v = bv || ev; if (v) u.voice = v; u.lang = v ? v.lang : 'en-US';
+      u.pitch = angry ? 0.45 : 0.7; u.rate = angry ? 1.15 : 0.95; u.volume = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch (e) { /* speech unavailable */ }
+  }
+  set(on) { this.on = on; if (!on) { this.siren(false); try { speechSynthesis.cancel(); } catch (e) { /* ignore */ } } }
+}
+
+/* -------------------------------------------------------------------- boss */
+function createBoss({ scene, office, camera, dom, setMode, getMode }) {
+  const A = office.anchors, sfx = new Sfx();
+  let seed = 4242; const rng = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+  /* navigation data from the office */
+  const nav = new NavGrid(-16, -10, 16, 10, 0.2);
+  nav.build([...office.colliders, ...office.obstacles.filter((o) => o.k === 'r')], office.obstacles.filter((o) => o.k === 'c'), 0.3);
+  nav.buildSight([...office.colliders.filter((c) => !c.glass), ...office.obstacles.filter((o) => o.k === 'r' && o.tall)]);
+
+  /* employees at ~60% of the seats */
+  const seats = [], emps = [];
+  A.seats.forEach((s, i) => {
+    const seat = { x: s.x, z: s.z, rotY: s.chair.rotation.y, occupied: false, slack: false, activity: 'work', idx: i, chair: s.chair, until: 0 };
+    seats.push(seat);
+    if (rng() > 0.62) return;
+    const r = rng(); seat.activity = r < 0.5 ? 'work' : r < 0.78 ? 'phone' : 'sleep';
+    seat.occupied = true; seat.slack = seat.activity !== 'work';
+    const ch = makeEmployee(i, seat.activity), fx = Math.sin(seat.rotY), fz = Math.cos(seat.rotY);
+    ch.root.position.set(seat.x + fx * 0.1, 0, seat.z + fz * 0.1); ch.root.rotation.y = seat.rotY;
+    ch.sit(0.6 / ch.scale, 0); scene.add(ch.root); seat.char = ch; emps.push(seat);
+  });
+  const pose = (a) => (a === 'work' ? 'type' : a);
+  const brain = new BossBrain({ nav, seats, chamber: A.chamber, pois: A.pois, wanderRect: A.wanderRect, rng });
+
+  /* boss model */
+  const c = makeCharacter({ boss: true, seed: 11 });
+  scene.add(c.root);
+  brain.heading = Math.PI;                                          // faces into his chamber
+
+  /* ---- UI helpers ---- */
+  let bubbleT = 0, sirenWanted = false, prevMode = 'day', frame = 0, doorT = 0;
+  const showBubble = (t, en, angry) => { dom.bubble.querySelector('.t').textContent = t; dom.bubble.querySelector('.e').textContent = en; dom.bubble.classList.toggle('angry', !!angry); dom.bubble.classList.add('show'); bubbleT = 3.2; };
+  const hud = (s) => { dom.hud.textContent = '👔 Boss: ' + (LABEL[s] || s); dom.hud.classList.toggle('angry', s === S.ANGRY); };
+  hud(brain.state);
+
+  function handle(ev) {
+    switch (ev.type) {
+      case 'state': hud(ev.to); break;
+      case 'say': showBubble(ev.text, ev.en, ev.angry); sfx.speak(ev.text, ev.en, ev.angry); break;
+      case 'sound': if (ev.name === 'growl') sfx.growl(); else if (ev.name === 'hey') sfx.hey(); break;
+      case 'prompt': dom.prompt.classList.toggle('show', ev.show); break;
+      case 'alarm':
+        if (ev.on) { prevMode = getMode() === 'alarm' ? prevMode : getMode(); setMode('alarm'); sirenWanted = true; sfx.siren(true); }
+        else { setMode(prevMode); sirenWanted = false; sfx.siren(false); }
+        break;
+      case 'scold': { const s = ev.seat; if (s.char) { s.activity = 'work'; s.slack = false; s.until = brain.time + 25; s.scared = brain.time + 4; } break; }
+      case 'caught': { const s = ev.seat; if (s.char) s.scared = brain.time + 6; break; }
+      default: break;
+    }
+  }
+
+  const look = { yaw: 0, pitch: 0 };
+  const lookEmp = { yaw: 0, pitch: 0.3 }, bossPos = new THREE.Vector3(), tmp = new THREE.Vector3();
+
+  function update(dt, t, player) {
+    brain.update(dt, { player });
+    for (const e of brain.drain()) handle(e);
+
+    /* boss view */
+    c.root.position.set(brain.x, 0, brain.z); c.root.rotation.y = brain.heading;
+    const L = brain.look;
+    if (L.mode === 'point') { look.yaw = wrap(Math.atan2(L.x - brain.x, L.z - brain.z) - brain.heading); look.pitch = -0.05; }
+    else if (L.mode === 'yaw') { look.yaw = L.yaw; look.pitch = L.pitch; } else { look.yaw = 0; look.pitch = 0; }
+    const moving = brain.speed > 0.5;
+    const p = moving && brain.pose !== 'angry' ? 'relaxed' : brain.pose;
+    c.update(dt, { pose: p, expr: brain.expr, speed: brain.speed, moved: brain.moved, turn: brain.turnRate, look, talk: brain.talking, anger: brain.anger });
+
+    /* employees (half of them per frame) */
+    frame++;
+    for (let i = frame & 1; i < emps.length; i += 2) {
+      const s = emps[i], ch = s.char, d = Math.hypot(brain.x - s.x, brain.z - s.z);
+      if (s.until && brain.time > s.until && (s.activity === 'work') && rng() < 0.002) { s.until = 0; if (s.idx % 3 !== 0) { s.activity = s.idx % 2 ? 'phone' : 'sleep'; s.slack = true; } }
+      if (s.slack && d < 2.4 && brain.state !== S.ANGRY && !s.warned) { s.warned = true; if (rng() < 0.3) { s.activity = 'work'; s.slack = false; s.until = brain.time + 20; } }
+      if (d > 6) s.warned = false;
+      const scared = s.scared && brain.time < s.scared;
+      const dx = brain.x - s.x, dz = brain.z - s.z;
+      lookEmp.yaw = d < 4 && s.activity === 'work' ? clampN(wrap(Math.atan2(dx, dz) - s.rotY), -0.9, 0.9) * 0.6 : 0; lookEmp.pitch = s.activity === 'work' ? 0.25 : 0;
+      ch.update(dt * 2, { pose: pose(s.activity), expr: scared ? 'scared' : s.activity === 'work' ? 'focus' : 'happy', speed: 0, look: lookEmp, talk: false, anger: 0 });
+    }
+
+    /* doors open for the boss (and the player) */
+    doorT -= dt;
+    if (doorT <= 0) {
+      doorT = 0.2;
+      for (const [name, d] of Object.entries(A.doors)) {
+        const near = Math.hypot(brain.x - d.x, brain.z - d.z) < 1.9 || (player && player.active && Math.hypot(player.x - d.x, player.z - d.z) < 1.7);
+        office.setDoor(name, near);
+      }
+    }
+
+    /* speech bubble follows the head */
+    if (bubbleT > 0) {
+      bubbleT -= dt; if (bubbleT <= 0) dom.bubble.classList.remove('show');
+      else {
+        bossPos.set(brain.x, 2.0, brain.z).project(camera);
+        if (bossPos.z < 1) { dom.bubble.style.left = (bossPos.x * 0.5 + 0.5) * innerWidth + 'px'; dom.bubble.style.top = (-bossPos.y * 0.5 + 0.5) * innerHeight + 'px'; dom.bubble.style.opacity = 1; }
+        else dom.bubble.style.opacity = 0;
+      }
+    }
+  }
+  const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  return {
+    root: c.root, brain, nav, sfx, employees: emps, update,
+    get x() { return brain.x; }, get z() { return brain.z; },
+    collider: () => ({ x: brain.x, z: brain.z, r: 0.42 }),
+    angerNow: () => brain.angerNow(), callTo: (x, z) => brain.callTo(x, z), respond: (ch) => brain.respond(ch),
+    unlockAudio: () => sfx.unlock(), setSound: (on) => sfx.set(on),
+  };
+}
+
+return { createBoss };
+})();
+/* Lazy Employee Hunter — viewer / entry (Phase 1: explore the office) */
+
+
+
+const { buildOffice } = __m_office;
+const { createBoss } = __m_boss;
+const $ = (s) => document.querySelector(s);
+const canvas = $('#c');
+const coarse = matchMedia('(pointer:coarse)').matches;
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !coarse, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.75 : 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xbfe0f7, 70, 190);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(58, 1, 0.05, 400);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 0.5; controls.maxDistance = 80;
+
+const office = buildOffice({ logoURL: 'data:image/jpeg;base64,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', shadowSize: coarse ? 1024 : 2048 });
+scene.add(office.root);
+window.__office = office; // handy for later phases / debugging
+
+let curMode = 'day';
+function applyMode(name) {
+  const r = office.setLightMode(name); if (!r) return; curMode = name;
+  scene.background = new THREE.Color(r.bg); scene.fog.color.set(r.bg);
+  scene.environmentIntensity = r.env; renderer.toneMappingExposure = r.exposure;
+  document.querySelectorAll('[data-light]').forEach((b) => b.classList.toggle('on', b.dataset.light === name));
+}
+applyMode('day');
+
+/* ---------- Boss AI (Phase 2) ---------- */
+const boss = createBoss({
+  scene, office, camera, setMode: applyMode, getMode: () => curMode,
+  dom: { bubble: $('#bubble'), prompt: $('#prompt'), hud: $('#bosshud') },
+});
+window.__boss = boss;
+const player = { active: false, x: 0, z: 0 };
+const rectObs = [...office.colliders, ...office.obstacles.filter((o) => o.k === 'r')], circObs = office.obstacles.filter((o) => o.k === 'c');
+const unlock = () => boss.unlockAudio();
+addEventListener('pointerdown', unlock, { once: true }); addEventListener('keydown', unlock, { once: true });
+
+/* ---------- camera presets (smooth tween) ---------- */
+const views = office.anchors.views;
+let tween = null, roofManual = null;
+function goView(name) {
+  const v = views[name]; if (!v) return;
+  if (walk.on) exitWalk();
+  tween = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(...v.pos), t1: new THREE.Vector3(...v.target) };
+  roofManual = null; setRoof(v.roof);
+  document.querySelectorAll('#views button').forEach((b) => b.classList.toggle('on', b.dataset.view === name));
+}
+function setRoof(on) { office.setRoof(on); $('#roof').classList.toggle('on', on); }
+const viewBar = $('#views');
+const LABEL = { overview: 'Overview', entrance: 'Entrance', reception: 'Reception', office: 'Workstations', corridor: 'Corridor', boss: 'Boss chamber', meeting: 'Meeting', pantry: 'Tea & pantry' };
+for (const k of Object.keys(views)) { const b = document.createElement('button'); b.textContent = LABEL[k] || k; b.dataset.view = k; b.onclick = () => goView(k); viewBar.appendChild(b); }
+
+/* ---------- walk mode (WASD / arrows + drag-look; touch: left = move, right = look) ---------- */
+const walk = { on: false, yaw: 0, pitch: 0, keys: {}, joy: new THREE.Vector2(), ptr: new Map() };
+camera.rotation.order = 'YXZ';
+function enterWalk() {
+  walk.on = true; controls.enabled = false; document.body.classList.add('walk');
+  const s = office.anchors.walkStart; camera.position.set(...s.pos); walk.yaw = s.yaw; walk.pitch = 0;
+  setRoof(true); $('#walk').classList.add('on'); $('#hint').textContent = coarse ? 'Left thumb: move · right thumb: look' : 'WASD / arrows move · drag to look · Shift run · Esc exit';
+  document.querySelectorAll('#views button').forEach((b) => b.classList.remove('on'));
+}
+function exitWalk() {
+  walk.on = false; controls.enabled = true; document.body.classList.remove('walk'); $('#walk').classList.remove('on');
+  const f = new THREE.Vector3(); camera.getWorldDirection(f); controls.target.copy(camera.position).addScaledVector(f, 3);
+  $('#hint').textContent = 'Drag to orbit · pinch/scroll to zoom · tap a view below';
+}
+$('#walk').onclick = () => (walk.on ? exitWalk() : enterWalk());
+addEventListener('keydown', (e) => { walk.keys[e.code] = true; if (e.code === 'Escape' && walk.on) exitWalk(); });
+addEventListener('keyup', (e) => { walk.keys[e.code] = false; });
+canvas.addEventListener('pointerdown', (e) => {
+  if (!walk.on) return; canvas.setPointerCapture(e.pointerId);
+  const mode = e.pointerType === 'touch' && e.clientX < innerWidth / 2 ? 'move' : 'look';
+  walk.ptr.set(e.pointerId, { mode, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY });
+});
+canvas.addEventListener('pointermove', (e) => {
+  const p = walk.ptr.get(e.pointerId); if (!p) return;
+  if (p.mode === 'look') { walk.yaw -= (e.clientX - p.lx) * 0.005; walk.pitch = THREE.MathUtils.clamp(walk.pitch - (e.clientY - p.ly) * 0.005, -1.2, 1.2); p.lx = e.clientX; p.ly = e.clientY; }
+  else { walk.joy.set(THREE.MathUtils.clamp((e.clientX - p.sx) / 50, -1, 1), THREE.MathUtils.clamp((e.clientY - p.sy) / 50, -1, 1)); const k = $('#stick i'); k.style.transform = `translate(${walk.joy.x * 30}px,${walk.joy.y * 30}px)`; }
+});
+const endPtr = (e) => { const p = walk.ptr.get(e.pointerId); if (p && p.mode === 'move') { walk.joy.set(0, 0); $('#stick i').style.transform = ''; } walk.ptr.delete(e.pointerId); };
+canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
+
+function stepWalk(dt) {
+  const k = walk.keys;
+  let fx = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0) - walk.joy.y;
+  let sx = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + walk.joy.x;
+  const l = Math.hypot(fx, sx); if (l > 1) { fx /= l; sx /= l; }
+  const speed = (k.ShiftLeft || k.ShiftRight ? 4.2 : 2.2) * dt;
+  const sin = Math.sin(walk.yaw), cos = Math.cos(walk.yaw);
+  let nx = camera.position.x + (-sin * fx + cos * sx) * speed, nz = camera.position.z + (-cos * fx - sin * sx) * speed;
+  const r = 0.3;
+  for (let pass = 0; pass < 2; pass++) for (const c of rectObs) {
+    if (!c) continue;
+    if (nx > c.minX - r && nx < c.maxX + r && nz > c.minZ - r && nz < c.maxZ + r) {
+      const dl = nx - (c.minX - r), dr = c.maxX + r - nx, dt2 = nz - (c.minZ - r), db = c.maxZ + r - nz, m = Math.min(dl, dr, dt2, db);
+      if (m === dl) nx = c.minX - r; else if (m === dr) nx = c.maxX + r; else if (m === dt2) nz = c.minZ - r; else nz = c.maxZ + r;
+    }
+  }
+  for (const o of circObs.concat([boss.collider()])) {
+    const dx = nx - o.x, dz = nz - o.z, rr = o.r + r, d = Math.hypot(dx, dz);
+    if (d < rr && d > 1e-4) { nx = o.x + (dx / d) * rr; nz = o.z + (dz / d) * rr; }
+  }
+  camera.position.set(THREE.MathUtils.clamp(nx, -15.7, 15.7), 1.65 + Math.sin(performance.now() * 0.008) * (l > 0.1 ? 0.012 : 0), THREE.MathUtils.clamp(nz, -19, 19));
+  camera.rotation.set(walk.pitch, walk.yaw, 0);
+}
+
+/* ---------- Boss UI ---------- */
+let follow = false, soundOn = true;
+$('#follow').onclick = (e) => { follow = !follow; e.currentTarget.classList.toggle('on', follow); if (follow && walk.on) exitWalk(); };
+$('#angry').onclick = () => boss.angerNow();
+$('#call').onclick = () => { const p = walk.on ? camera.position : controls.target; boss.callTo(p.x, p.z); };
+$('#sound').onclick = (e) => { soundOn = !soundOn; boss.setSound(soundOn); e.currentTarget.classList.toggle('on', soundOn); e.currentTarget.textContent = soundOn ? '🔊 Sound' : '🔇 Sound'; };
+document.querySelectorAll('#prompt [data-r]').forEach((b) => (b.onclick = () => boss.respond(b.dataset.r)));
+
+/* ---------- UI ---------- */
+document.querySelectorAll('[data-light]').forEach((b) => (b.onclick = () => applyMode(b.dataset.light)));
+$('#roof').onclick = () => { roofManual = !office.ceiling.visible; setRoof(roofManual); };
+let shadowsOn = true;
+$('#shadows').onclick = (e) => { shadowsOn = !shadowsOn; office.setShadows(shadowsOn); e.currentTarget.classList.toggle('on', shadowsOn); };
+let doorsOpen = false;
+$('#doors').onclick = (e) => { doorsOpen = !doorsOpen; for (const n of Object.keys(office.anchors.doors)) office.setDoor(n, doorsOpen); e.currentTarget.classList.toggle('on', doorsOpen); };
+
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+/* ---------- start ---------- */
+const v0 = views.overview;
+camera.position.set(...v0.pos); controls.target.set(...v0.target); setRoof(false);
+$('[data-view="overview"]').classList.add('on');
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  if (tween) {
+    tween.t = Math.min(1, tween.t + dt / 1.4); const e = tween.t * tween.t * (3 - 2 * tween.t);
+    camera.position.lerpVectors(tween.p0, tween.p1, e); controls.target.lerpVectors(tween.t0, tween.t1, e); if (tween.t >= 1) tween = null;
+  }
+  player.active = walk.on; if (walk.on) { player.x = camera.position.x; player.z = camera.position.z; }
+  if (walk.on) stepWalk(dt); else controls.update();
+  boss.update(dt, t, player);
+  if (follow && !walk.on) { const nt = new THREE.Vector3(boss.x, 1.1, boss.z), d = nt.clone().sub(controls.target); controls.target.add(d.multiplyScalar(0.12)); camera.position.add(d); }
+  office.update(dt, t);
+  renderer.render(scene, camera);
+});
+$('#load').classList.add('hide');
+
+</script>
+</body>
+</html>
