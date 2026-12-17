@@ -2820,7 +2820,7 @@ const hunt = (() => {
   }
   function right() {
     RIGHT++;
-    if (RIGHT >= NEED) { LV++; NEED = 2 * LV + 2; RIGHT = 0; WRONG = 0; REACT = Math.max(4, 11 - LV); setTimeout(() => { if (!H.over) banner('⚡ LEVEL ' + LV); }, 800); toast('🏆 লেভেল ' + LV + '! এবার ' + NEED + 'টা সঠিক শট দরকার'); }
+    if (RIGHT >= NEED) { LV++; NEED = 2 * LV + 2; RIGHT = 0; WRONG = 0; REACT = [10, 10, 6, 4][LV] ?? Math.max(2, 7 - LV); setTimeout(() => { if (!H.over) banner('⚡ LEVEL ' + LV); }, 800); toast('🏆 লেভেল ' + LV + '! এবার ' + NEED + 'টা সঠিক শট দরকার'); }
   }
   function wrong() {
     WRONG++; toast('❌ ভুল শট ' + WRONG + '/4'); sfx.bad();
