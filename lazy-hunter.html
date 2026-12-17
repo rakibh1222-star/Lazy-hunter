@@ -2304,7 +2304,10 @@ document.querySelectorAll('#prompt [data-r]').forEach((b) => (b.onclick = () => 
     ['তাজা ফল ভান্ডার', 'আম • কলা • আপেল • মালটা', '#2e7d32', '#ffffff', [0xff9800, 0xffeb3b, 0xd32f2f, 0x7cb342]],
     ['জনতা হার্ডওয়্যার', 'রং • পাইপ • স্যানিটারি', '#e65100', '#ffffff', [0x90a4ae, 0x1e88e5, 0xffd54f]],
     ['আল আমিন লাইব্রেরী', 'বই • খাতা • কলম', '#283593', '#ffffff', [0xe57373, 0x64b5f6, 0xfff176, 0x81c784]],
+    ['পোড়াবাড়ির চমচম', 'টাংগাইলের বিখ্যাত চমচম • মিষ্টি', '#7b1e3a', '#ffe9a8', [0x8d4b25, 0xffcc80, 0xfff8e1, 0xa1662f]],
+    ['ডাইবেটিক্স সেন্টার টাংগাইল', 'ডায়াবেটিস চিকিৎসা ও পরামর্শ কেন্দ্র', '#0d47a1', '#ffffff', [0xffffff]],
   ];
+  const BASE = 12, CHOMCHOM = 12, HOSPITAL = 13, OVR = new Map();
   // one atlas texture for every signboard keeps the draw calls low
   const atlas = document.createElement('canvas'); atlas.width = 1024; atlas.height = 160 * SHOPS.length;
   const tex = new THREE.CanvasTexture(atlas); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
@@ -2344,7 +2347,7 @@ document.querySelectorAll('#prompt [data-r]').forEach((b) => (b.onclick = () => 
     box(trim, w + 0.2, 0.45, D + 0.2, cx, H + 0.2, D / 2);             // parapet
     add(pick([0x2b2f33, 0x1565c0]), new THREE.CylinderGeometry(0.8, 0.8, 1.3, 14).translate(cx + (R() - 0.5) * (w - 2), H + 1.08, Z(D / 2)));
     [-1, 1].forEach((side, k) => {
-      const id = shopAt + k, shop = SHOPS[id % SHOPS.length], sw = w / 2 - 0.3, x = cx + side * w / 4, goods = shop[4];
+      const id = shopAt + k, idx = OVR.has(id) ? OVR.get(id) : id % BASE, shop = SHOPS[idx], sw = w / 2 - 0.3, x = cx + side * w / 4, goods = shop[4];
       box(0x3b3f45, sw, 2.5, 0.08, x, 1.25, 2.16);                     // inner wall
       for (const y of [1.0, 1.6, 2.2]) {
         box(0x8a5a2b, sw - 0.3, 0.07, 0.45, x, y, 1.9);
@@ -2357,22 +2360,45 @@ document.querySelectorAll('#prompt [data-r]').forEach((b) => (b.onclick = () => 
       add(0xb97a52, new THREE.SphereGeometry(0.19, 10, 8).translate(kx, 1.7, Z(1.15)));
       box(0x1c1c1c, 0.3, 0.1, 0.3, kx, 1.87, 1.15);
       box(parseInt(shop[2].slice(1), 16), sw, 0.07, 0.8, x, 2.55, -0.3); // awning
-      const sg = new THREE.PlaneGeometry(sw, 0.78), uv = sg.attributes.uv, row = id % SHOPS.length;
+      const sg = new THREE.PlaneGeometry(sw, 0.78), uv = sg.attributes.uv, row = idx;
       for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - (row + 1 - uv.getY(i)) / SHOPS.length);
       if (face < 0) sg.rotateY(Math.PI);
       signs.push(sg.translate(x, 2.96, Z(-0.6)));
     });
   }
   let shopAt = 0;
-  function row(x0, x1, front, face) {
+  function hospital() {
+    const front = 53.2, Z = (d) => front + d, FH = 3.4, floors = 4, H = floors * FH, W = 26, D = 10;
+    const box = (c, bw, bh, bd, x, y, d) => add(c, new THREE.BoxGeometry(bw, bh, bd).translate(x, y, Z(d)));
+    const wall = 0xf3f5f7, blue = 0x1565c0, glass = 0x9fd0ee;
+    box(wall, W, H, D, 0, H / 2, D / 2);
+    for (const x of [-11, -8, -5, 5, 8, 11]) { box(blue, 2.8, 2.4, 0.08, x, 1.4, -0.02); box(glass, 2.6, 2.2, 0.1, x, 1.4, -0.05); }
+    box(0x27485f, 4, 2.6, 0.1, 0, 1.35, -0.05); box(0xffffff, 0.06, 2.6, 0.12, 0, 1.35, -0.07); box(blue, 4.4, 0.2, 0.14, 0, 2.75, -0.06);
+    box(blue, 7, 0.18, 1.0, 0, 3.05, -0.55);                         // entrance canopy (above head height)
+    for (let f = 1; f <= floors; f++) box(blue, W + 0.2, 0.22, 0.4, 0, f * FH, -0.15);
+    const n = 10;
+    for (let f = 1; f < floors; f++) for (let i = 0; i < n; i++) {
+      const x = -W / 2 + (i + 0.5) * (W / n), y = f * FH + 1.8;
+      box(blue, 1.7, 1.7, 0.1, x, y, -0.02); box(glass, 1.5, 1.5, 0.1, x, y, -0.05); box(0xffffff, 0.05, 1.5, 0.12, x, y, -0.07);
+    }
+    box(0xdfe5ea, W + 0.3, 0.5, D + 0.2, 0, H + 0.25, D / 2);
+    box(0x555b61, 0.3, 0.6, 0.3, -6, H + 0.8, 0.5); box(0x555b61, 0.3, 0.6, 0.3, 6, H + 0.8, 0.5);
+    box(0x0d47a1, 17, 2.4, 0.3, 0, H + 1.7, 0.2);                    // roof sign board
+    box(0xffffff, 2.0, 2.0, 0.12, 6.4, H + 1.7, -0.02); box(0xd32f2f, 1.4, 0.46, 0.14, 6.4, H + 1.7, -0.06); box(0xd32f2f, 0.46, 1.4, 0.14, 6.4, H + 1.7, -0.06);
+    const sg = new THREE.PlaneGeometry(12, 1.9), uv = sg.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - (HOSPITAL + 1 - uv.getY(i)) / SHOPS.length);
+    sg.rotateY(Math.PI); signs.push(sg.translate(-1.8, H + 1.7, Z(-0.12)));
+  }
+  function row(x0, x1, front, face, gap) {
     for (let x = x0; x < x1 - 6;) {
       const w = Math.min(x1 - x, 7 + R() * 4);
+      if (gap && x + w > gap[0] && x < gap[1]) { x = gap[1] + 0.8; continue; }
       building(x + w / 2, front, face, w, 2 + Math.floor(R() * 4), shopAt); shopAt += 2;
       x += w + 0.5 + R() * 1.2;
     }
   }
-  row(-122, 122, 53.2, -1);                       // across the road
-  row(-122, -19, 10.4, 1); row(19, 122, 10.4, 1); // office side, left and right
+  row(-122, 122, 53.2, -1, [-14.5, 14.5]); hospital(); // across the road, Diabetics Center right opposite the office
+  row(-122, -19, 10.4, 1); OVR.set(shopAt, CHOMCHOM); row(19, 122, 10.4, 1); // office side; first shop right of the office = Porabarir Chomchom
   row(-70, 70, -17, 1);                           // behind the office
   for (const [color, geos] of bins) {
     const m = new THREE.Mesh(mergeGeometries(geos), new THREE.MeshStandardMaterial({ color, roughness: 0.85 }));
@@ -2431,6 +2457,30 @@ const traffic = (() => {
       const blocked = people.some((p) => { const ahead = (p.x - c.g.position.x) * c.ln.d; return ahead > 0 && ahead < 3.6 && Math.abs(p.z - c.ln.z) < 1.2; });
       if (!blocked) c.g.position.x += c.ln.d * c.v * dt;
       if (c.g.position.x * c.ln.d > 100) c.g.position.x -= c.ln.d * 200;
+    }
+  }
+  return { update, list };
+})();
+
+/* ---------- PEDESTRIANS: people walking on both footpaths ---------- */
+const walkers = (() => {
+  const SH = [0x24347a, 0x1f8a46, 0x7b1f3d, 0x22252b, 0x1e7f86, 0xd9d4c8, 0x4a3a8c, 0x8d6e63, 0xc0392b];
+  const SK = [0xc98a5e, 0xb9794d, 0xd39a6d, 0xa66a43];
+  const lanes = [{ z: 12.55, d: 1 }, { z: 13.1, d: -1 }, { z: 52.05, d: 1 }, { z: 52.35, d: -1 }];
+  const list = []; let n = 0;
+  lanes.forEach((ln, li) => {
+    for (let k = 0; k < 3; k++, n++) {
+      const c = __m_character.makeCharacter({ boss: false, seed: 500 + n * 7, shirt: SH[n % SH.length], pants: n % 3 ? 0x1d2026 : 0xeeeeea, skin: SK[n % SK.length], scale: 0.74 + (n % 4) * 0.03, fat: 0.72 + (n % 3) * 0.05, beard: n % 4 === 1, headphones: false });
+      c.root.position.set(-70 + k * 48 + li * 11 + Math.random() * 10, 0, ln.z);
+      c.root.rotation.y = ln.d > 0 ? Math.PI / 2 : -Math.PI / 2;
+      scene.add(c.root); list.push({ c, ln, v: 0.9 + Math.random() * 0.4 });
+    }
+  });
+  function update(dt) {
+    for (const w of list) {
+      const r = w.c.root, step = w.ln.d * w.v * dt; r.position.x += step;
+      if (Math.abs(r.position.x) > 100) r.position.x -= Math.sign(r.position.x) * 200;
+      w.c.update(dt, { pose: 'relaxed', expr: 'happy', speed: w.v, moved: Math.abs(step), turn: 0, look: { yaw: 0, pitch: 0 }, talk: false, anger: 0 });
     }
   }
   return { update, list };
@@ -3239,6 +3289,7 @@ renderer.setAnimationLoop(() => {
   hunt.update(dt, t);
   bossVoice(hunt.on ? camera.position.x : boss.x, hunt.on ? camera.position.z : boss.z, soundOn);
   chaseVoice(soundOn && hunt.chasing);
+  walkers.update(dt);
   traffic.update(dt, [...(hunt.on ? boss.employees.filter((s) => s.run && s.ctl).map((s) => s.run) : []), ...(walk.on ? [camera.position] : [])]);
   if (follow && !walk.on) { const nt = new THREE.Vector3(boss.x, 1.1, boss.z), d = nt.clone().sub(controls.target); controls.target.add(d.multiplyScalar(0.12)); camera.position.add(d); }
   office.update(dt, t);
