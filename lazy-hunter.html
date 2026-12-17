@@ -97,8 +97,8 @@ body.hunt #views,body.hunt #tools,body.hunt #hint,body.hunt #bosshud{display:non
 <button id="fireBtn">🔫</button><button id="throwBtn">🧱<b>0</b></button>
 <div class="ov" id="hstart"><div class="card"><h2>🎯 Lazy Employee Hunter</h2>
 <p>তুমি এখন <b>BOSS</b>! ৩ মিনিটের শিফট।</p>
-<p>📱😴 ফাঁকিবাজ (মাথার উপর লাল ❗) তোমাকে দেখে ফেললেই মাত্র <b>⏱ ১৫ সেকেন্ড</b> সময়! এর মধ্যে <b>গুলি করো 🔫</b> → চাকরি শেষ!</p>
-<p>১৫ সেকেন্ডে না মারলে (বা গুলি মিস হলে) সে অফিস থেকে <b>রাস্তায় দৌড়</b> দেবে 🏃 — বস নিজে থেকেই পিছু দৌড়াবে। <b>রাস্তায় গুলি চলে না</b>: পড়ে থাকা ইট/লাঠি/পাথর কুড়িয়ে 🧱 দিয়ে ছুড়ে মারো। গায়ে লাগলে সে পড়ে যাবে, তখন বস ধরবে।</p>
+<p>📱😴 ফাঁকিবাজ (মাথার উপর লাল ❗) তোমাকে দেখে ফেললেই মাত্র <b>⏱ ১০ সেকেন্ড</b> সময়! এর মধ্যে <b>গুলি করো 🔫</b> → চাকরি শেষ!</p>
+<p>১০ সেকেন্ডে না মারলে (বা গুলি মিস হলে) সে অফিস থেকে <b>রাস্তায় দৌড়</b> দেবে 🏃 — অফিসের ভেতরে বস নিজে থেকেই পিছু নেবে, কিন্তু <b>রাস্তায় তোমাকেই দৌড়াতে হবে</b> (জয়স্টিক পুরো টানো / Shift)। ও ঢিল দেখলে সরে যাবে! <b>রাস্তায় গুলি চলে না</b>: পড়ে থাকা ইট/লাঠি/পাথর কুড়িয়ে 🧱 দিয়ে ছুড়ে মারো। গায়ে লাগলে সে পড়ে যাবে, তখন বস ধরবে।</p>
 <p>⚠️ কাজ করছে এমন কাউকে মারলে −২০। কোম্পানির হেলথ ০ হলে গেম শেষ। কেউ পালিয়ে গেলে −১০।</p>
 <p class="ctl">Move: বাঁ থাম্ব / WASD · Look: ডানে টানো / মাউস ড্র্যাগ · Fire: 🔫 / Space / ক্লিক · Throw: 🧱 / F · Reload: R · Sprint: Shift / জয়স্টিক পুরো টানো</p>
 <button class="go" id="hGo">▶ শিফট শুরু</button><button id="hCancel">বাদ দাও</button></div></div>
@@ -2568,7 +2568,7 @@ const hunt = (() => {
   function doThrow() {
     if (!H.on || H.over || !H.bag.length || H.tcd > 0) return;
     const it = H.bag.pop(), D = aimDir(); H.tcd = 0.35;
-    it.st = 'fly'; it.g.visible = true; it.ring.visible = false; it.noHit = 0.05;
+    it.st = 'fly'; it.seen = null; it.g.visible = true; it.ring.visible = false; it.noHit = 0.05;
     it.g.position.set(camera.position.x + D.x * 0.7, camera.position.y - 0.15 + D.y * 0.7, camera.position.z + D.z * 0.7);
     it.g.rotation.set(0, Math.atan2(D.x, D.z), 0);
     it.vx = D.x * 17; it.vy = D.y * 17 + 1.6; it.vz = D.z * 17;
@@ -2748,16 +2748,36 @@ const hunt = (() => {
     ch.update(dt, { pose: 'run', expr: 'scared', speed: 0, moved: 0, turn: 0, look: LOOK0, talk: true, anger: 0 });
     if (k >= 1) { s.ctl = 'run'; r.h = s.rotY + Math.PI; }
   }
+  /* a runner who sees something coming jumps aside (not every time) */
+  const DODGE_CHANCE = 0.7;
+  function dodge(s, dt) {
+    const r = s.run;
+    for (const it of items) {
+      if (it.st !== 'fly' || it.seen === s) continue;
+      const rx = r.x - it.g.position.x, rz = r.z - it.g.position.z, d = Math.hypot(rx, rz), v = Math.hypot(it.vx, it.vz) || 1;
+      if (d > 8 || (it.vx * rx + it.vz * rz) / (v * (d || 1)) < 0.9) continue;
+      it.seen = s; // one decision per throw
+      if (Math.random() < DODGE_CHANCE) {
+        let side = (it.vx * rz - it.vz * rx) >= 0 ? 1 : -1;
+        const nz = (it.vx / v) * side;
+        if (r.z + nz * 1.6 < 14.2 || r.z + nz * 1.6 > 35) side = -side;
+        r.dx = (-it.vz / v) * side; r.dz = (it.vx / v) * side; r.dodge = 0.35;
+        pop(r.x, 2.0, r.z, 'মিস! 😜', 'say', 0.9);
+      }
+    }
+    if (r.dodge > 0) { r.dodge -= dt; r.x += r.dx * 5 * dt; r.z = clampv(r.z + r.dz * 5 * dt, 14.2, 35); }
+  }
   function runStep(s, dt) {
     const r = s.run, ch = s.char; r.t += dt;
     const indoor = r.z < 10.3 && Math.abs(r.x) < 16, tired = clampv((r.t - 5) / 12, 0, 1);
-    const vmax = (indoor ? 3.8 : 3.4) - (indoor ? 1.8 : 1.0) * tired;
+    const vmax = (indoor ? 3.8 : 4.6) - (indoor ? 1.8 : 1.0) * tired;
     r.v += (vmax - r.v) * Math.min(1, dt * 3);
     const wp = r.path[r.i], tz = wp.z + (r.i >= r.road ? Math.sin(r.t * 2.1 + s.idx) * 1.5 : 0);
     const dx = wp.x - r.x, dz = tz - r.z;
     if (Math.hypot(dx, dz) < 0.4 && r.i < r.path.length - 1) r.i++;
     r.h += clampv(wrapA(Math.atan2(dx, dz) - r.h), -10 * dt, 10 * dt);
     const step = r.v * dt; r.x += Math.sin(r.h) * step; r.z += Math.cos(r.h) * step;
+    if (r.z > ROAD_Z) dodge(s, dt);
     ch.root.position.set(r.x, 0, r.z); ch.root.rotation.set(0, r.h, 0);
     ch.update(dt, { pose: 'run', expr: 'scared', speed: r.v, moved: step, turn: 0, look: LOOK0, talk: true, anger: 0 });
     boss.doorUsers.push({ x: r.x, z: r.z });
@@ -2796,6 +2816,11 @@ const hunt = (() => {
     H.lookT = [...walk.ptr.values()].some((p) => p.mode === 'look') ? 1.2 : Math.max(0, (H.lookT || 0) - dt);
     if (H.over) return;
     const cx = camera.position.x, cz = camera.position.z;
+    if (cz > ROAD_Z) { // on the road the player runs the boss
+      if (!H.onRoad && emps.some((s) => s.ctl === 'run' || s.ctl === 'fallen')) { H.onRoad = true; toast('🏃 এবার নিজে দৌড়াও! জয়স্টিক পুরো টানো'); }
+      return;
+    }
+    H.onRoad = false;
     let t = null, bd = 1e9;
     for (const s of emps) {
       if (s.ctl !== 'run' && s.ctl !== 'rise' && s.ctl !== 'fallen') continue;
@@ -2812,14 +2837,7 @@ const hunt = (() => {
       const w = p && p.find((q) => Math.hypot(q.x - cx, q.z - cz) > 0.35);
       if (w) goal = w;
     }
-    let speed = 4.2;
-    if (out && outR && t.ctl !== 'fallen') {
-      // empty-handed: grab something close by; otherwise keep throwing distance
-      let it = null, id = 7;
-      if (!H.bag.length) for (const i of items) { if (i.st !== 'ground') continue; const q = Math.hypot(i.g.position.x - cx, i.g.position.z - cz); if (q < id) { id = q; it = i; } }
-      if (it) goal = { x: it.g.position.x, z: it.g.position.z };
-      else if (d < 4) speed = 0;
-    }
+    const speed = 4.2;
     walk.auto = { x: goal.x, z: goal.z, speed };
     if (H.lookT <= 0) {
       const a = d < 5 ? r : goal, yaw = Math.atan2(cx - a.x, cz - a.z), k = Math.min(1, dt * 5);
@@ -2850,8 +2868,8 @@ const hunt = (() => {
     const c = {}; for (const it of H.bag) c[it.type] = (c[it.type] || 0) + 1;
     const out = Object.keys(c).map((k) => TYPES[k].ico + c[k]); return out.length ? out.join(' ') : '—';
   }
-  /* ---------- 15-second reaction window ---------- */
-  const REACT = 15.0, SO = new THREE.Vector3(), SD = new THREE.Vector3();
+  /* ---------- 10-second reaction window ---------- */
+  const REACT = 10.0, SO = new THREE.Vector3(), SD = new THREE.Vector3();
   function canSee(s) {
     const p = seatPos(s), f = aimDir(), fx = f.x, fy = f.y, fz = f.z;
     SD.set(p.x - camera.position.x, 0.9 - camera.position.y, p.z - camera.position.z);
@@ -2923,7 +2941,7 @@ const hunt = (() => {
     G = { score: 0, fired: 0, caught: 0, bonk: 0, escaped: 0, innocent: 0, shots: 0, hits: 0 };
     Object.assign(H, { on: true, over: false, t: 0, left: 180, prod: 100, ammo: 6, reload: 0, cd: 0, tcd: 0, nextSlack: 2.5, speed: 0, kick: 0, flash: 0, hudT: 0, lx: camera.position.x, lz: camera.position.z });
     walk.auto = null; resetWorld(); itemRoot.visible = true; gun.visible = true;
-    toast('তুমি BOSS! ফাঁকিবাজ খোঁজো — দেখলেই ১৫ সেকেন্ড, গুলি করো!'); hud(true);
+    toast('তুমি BOSS! ফাঁকিবাজ খোঁজো — দেখলেই ১০ সেকেন্ড, গুলি করো!'); hud(true);
   }
   function finish(reason) {
     if (H.over) return; H.over = true; sfx.end(); el.quick.classList.remove('on');
