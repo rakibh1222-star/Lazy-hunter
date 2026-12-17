@@ -36,6 +36,11 @@ body.walk #stick{display:block}
 #prompt.show{display:block}#prompt div{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center}
 
 #hhud,#cross,#fireBtn,#throwBtn,#hExit,#arrow,#toast{display:none}
+#runBtn{display:none;position:fixed;right:18px;bottom:calc(216px + env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;padding:0;flex-direction:column;align-items:center;justify-content:center;font-size:26px;line-height:1;background:radial-gradient(circle at 35% 30%,#7be08a,#1f9d3a);border:3px solid #c8ffd0;box-shadow:0 4px 16px rgba(0,0,0,.5);z-index:12}
+#runBtn span{font-size:11px;font-weight:800;margin-top:3px}
+#runBtn.go{background:radial-gradient(circle at 35% 30%,#ffd36b,#e8890c);border-color:#ffe6a8;animation:pulse .3s infinite alternate}
+#runBtn.cool{background:#3a3f4b;border-color:#6b7280;opacity:.65}
+body.hunt.road #runBtn{display:flex}
 #hhud{position:fixed;top:calc(78px + env(safe-area-inset-top));left:10px;right:10px;max-width:420px;margin:0 auto;padding:7px 12px;border:1px solid var(--line);border-radius:14px;background:var(--glass);backdrop-filter:blur(8px);pointer-events:none}
 #hhud .hr{display:flex;justify-content:space-between;font-size:15px}
 #hhud .pbar{height:7px;border-radius:5px;background:rgba(255,255,255,.14);margin:6px 0;overflow:hidden}
@@ -94,13 +99,13 @@ body.hunt #views,body.hunt #tools,body.hunt #hint,body.hunt #bosshud{display:non
 </div>
 <div id="hhud"><div class="hr"><b id="hScore">⭐ 0</b><b id="hTime">⏱ 3:00</b></div><div class="pbar"><i id="hProd"></i></div><div id="hSub"></div></div>
 <button id="hExit">✕</button><div id="cross"></div><div id="arrow"><i>▲</i><span></span></div><div id="toast"></div><div id="quick"></div>
-<button id="fireBtn">🔫</button><button id="throwBtn">🧱<b>0</b></button>
+<button id="fireBtn">🔫</button><button id="throwBtn">🧱<b>0</b></button><button id="runBtn">🏃<span>RUN</span></button>
 <div class="ov" id="hstart"><div class="card"><h2>🎯 Lazy Employee Hunter</h2>
 <p>তুমি এখন <b>BOSS</b>! ৩ মিনিটের শিফট।</p>
-<p>📱😴 ফাঁকিবাজ (মাথার উপর লাল ❗) তোমাকে দেখে ফেললেই মাত্র <b>⏱ ১০ সেকেন্ড</b> সময়! এর মধ্যে <b>গুলি করো 🔫</b> → চাকরি শেষ!</p>
-<p>১০ সেকেন্ডে না মারলে (বা গুলি মিস হলে) সে অফিস থেকে <b>রাস্তায় দৌড়</b> দেবে 🏃 — অফিসের ভেতরে বস নিজে থেকেই পিছু নেবে, কিন্তু <b>রাস্তায় তোমাকেই দৌড়াতে হবে</b> (জয়স্টিক পুরো টানো / Shift)। ও ঢিল দেখলে সরে যাবে! <b>রাস্তায় গুলি চলে না</b>: পড়ে থাকা ইট/লাঠি/পাথর কুড়িয়ে 🧱 দিয়ে ছুড়ে মারো। গায়ে লাগলে সে পড়ে যাবে, তখন বস ধরবে।</p>
+<p>📱😴 ফাঁকিবাজ (মাথার উপর লাল ❗) তোমাকে দেখে ফেললেই মাত্র <b>⏱ ১০ সেকেন্ড</b> সময়! এর মধ্যে <b>গুলি করো 🔫</b> → চাকরি শেষ! <b>প্রতি ৪ জনকে গুলি করলে এই সময় ২ সেকেন্ড করে কমে যাবে ⚡</b></p>
+<p>১০ সেকেন্ডে না মারলে (বা গুলি মিস হলে) সে অফিস থেকে <b>রাস্তায় দৌড়</b> দেবে 🏃 — অফিসের ভেতরে বস নিজে থেকেই পিছু নেবে, কিন্তু <b>রাস্তায় তোমাকেই দৌড়াতে হবে</b> (রাস্তায় আলাদা <b>🏃 RUN</b> বাটন আসবে: ৫ সেকেন্ড জোরে দৌড়, তারপর ৩ সেকেন্ড বিরতি)। ধরা পড়লে বস নিজে থেকেই অফিসে ফিরে আসবে।। ও ঢিল দেখলে সরে যাবে! <b>রাস্তায় গুলি চলে না</b>: পড়ে থাকা ইট/লাঠি/পাথর কুড়িয়ে 🧱 দিয়ে ছুড়ে মারো। গায়ে লাগলে সে পড়ে যাবে, তখন বস ধরবে।</p>
 <p>⚠️ কাজ করছে এমন কাউকে মারলে −২০। কোম্পানির হেলথ ০ হলে গেম শেষ। কেউ পালিয়ে গেলে −১০।</p>
-<p class="ctl">Move: বাঁ থাম্ব / WASD · Look: ডানে টানো / মাউস ড্র্যাগ · Fire: 🔫 / Space / ক্লিক · Throw: 🧱 / F · Reload: R · Sprint: Shift / জয়স্টিক পুরো টানো</p>
+<p class="ctl">Move: বাঁ থাম্ব / WASD · Look: ডানে টানো / মাউস ড্র্যাগ · Fire: 🔫 / Space / ক্লিক · Throw: 🧱 / F · Reload: R · Run (রাস্তায়): 🏃 বাটন / Shift</p>
 <button class="go" id="hGo">▶ শিফট শুরু</button><button id="hCancel">বাদ দাও</button></div></div>
 <div class="ov" id="hend"><div class="card"><div id="hendBody"></div><button class="go" id="hAgain">▶ আবার খেলো</button><button id="hQuit">✕ বের হও</button></div></div>
 <div id="load">Building office…</div>
@@ -1342,11 +1347,11 @@ function buildOffice(opts = {}) {
   }
 
   /* ---------- exterior ---------- */
-  floor(-130, -60, 130, 60, M.concrete, 2.4, -0.03);                               // plaza
-  { const g = new THREE.PlaneGeometry(260, 22); g.rotateX(-Math.PI / 2); const o = mk(g, M.asphalt); o.position.set(0, -0.02, 24.7); S.add(o); }
-  for (const z of [19.2, 30.2]) for (let x = -126; x < 126; x += 6) { const g = new THREE.PlaneGeometry(3, 0.18); g.rotateX(-Math.PI / 2); const o = mk(g, M.paint); o.position.set(x, -0.015, z); S.add(o); }
-  for (const z of [24.55, 24.85]) { const g = new THREE.PlaneGeometry(260, 0.12); g.rotateX(-Math.PI / 2); const o = mk(g, M.paint); o.position.set(0, -0.015, z); S.add(o); }
-  for (const z of [13.6, 35.8]) box(S, 260, 0.12, 0.2, M.concrete, 0, 0.0, z);                // kerbs
+  floor(-130, -60, 130, 80, M.concrete, 2.4, -0.03);                               // plaza
+  { const g = new THREE.PlaneGeometry(260, 38); g.rotateX(-Math.PI / 2); const o = mk(g, M.asphalt); o.position.set(0, -0.02, 32.7); S.add(o); }
+  for (const z of [19.2, 25.9, 39.5, 46.2]) for (let x = -126; x < 126; x += 6) { const g = new THREE.PlaneGeometry(3, 0.18); g.rotateX(-Math.PI / 2); const o = mk(g, M.paint); o.position.set(x, -0.015, z); S.add(o); }
+  for (const z of [32.55, 32.85]) { const g = new THREE.PlaneGeometry(260, 0.12); g.rotateX(-Math.PI / 2); const o = mk(g, M.paint); o.position.set(0, -0.015, z); S.add(o); }
+  for (const z of [13.6, 51.8]) box(S, 260, 0.12, 0.2, M.concrete, 0, 0.0, z);                // kerbs
   box(S, 5.0, 0.12, 2.2, M.concrete, -11, 0.0, 11.0);                                // entrance step
   box(S, 5.0, 1.3, 0.25, M.wallBlue, -11, H + 0.9, 10.2);                             // roof sign board
   { const sg = logoSign(4.6, 1.15); sg.position.set(-11, H + 0.9, 10.34); S.add(sg); }
@@ -1525,6 +1530,26 @@ function buildOffice(opts = {}) {
     return { bg: m.bg, env: m.env, exposure: m.exposure };
   }
   function setShadows(on) { sun.castShadow = on; }
+  /* ---------- floors 2 & 3 (3-storey office) — go in CEIL so the Roof button cuts them away ---------- */
+  for (let f = 1; f <= 2; f++) {
+    const y0 = f * H, top = (f + 1) * H;
+    { const g = new THREE.PlaneGeometry(32, 20); g.rotateX(-Math.PI / 2); scaleUV(g, 32 / 1.2, 20 / 1.2); const o = mk(g, M.floorOffice); o.position.set(0, y0 + 0.02, 0); CEIL.add(o); }
+    { const g = new THREE.PlaneGeometry(32, 20); g.rotateX(Math.PI / 2); scaleUV(g, 32 / 1.2, 20 / 1.2); const o = mk(g, M.ceiling); o.position.set(0, top, 0); CEIL.add(o); }
+    for (const [w, d, x, z] of [[32.4, 0.2, 0, 10], [32.4, 0.2, 0, -10], [0.2, 20, 16, 0], [0.2, 20, -16, 0]]) {
+      box(CEIL, w, 0.9, d, M.wall, x, y0 + 0.45, z);
+      box(CEIL, w, 0.7, d, M.wall, x, top - 0.35, z);
+      box(CEIL, w > d ? w : 0.06, 1.6, w > d ? 0.06 : d, M.glass, x, y0 + 1.7, z);
+    }
+    for (let x = -16; x <= 16; x += 4) for (const z of [-10, 10]) box(CEIL, 0.3, 1.6, 0.25, M.wall, x, y0 + 1.7, z);
+    for (let z = -10; z <= 10; z += 5) for (const x of [-16, 16]) box(CEIL, 0.25, 1.6, 0.3, M.wall, x, y0 + 1.7, z);
+    for (const z of [-6, -2, 2, 6]) for (let x = -12; x <= 12; x += 4) {
+      box(CEIL, 1.5, 0.75, 0.75, M.deskWhite, x, y0 + 0.4, z);
+      box(CEIL, 0.5, 0.32, 0.04, M.screenDesk, x, y0 + 0.96, z - 0.2);
+      const c = mk(new THREE.CircleGeometry(0.12, 16), M.lightEm); c.rotation.x = Math.PI / 2; c.position.set(x, top - 0.005, z); CEIL.add(c);
+    }
+  }
+  for (const [w, d, x, z] of [[32.4, 0.25, 0, 10], [32.4, 0.25, 0, -10], [0.25, 20, 16, 0], [0.25, 20, -16, 0]]) box(CEIL, w, 0.4, d, M.wall, x, 3 * H + 0.2, z);
+
   function setRoof(on) { CEIL.visible = on; }
 
   /* ---------- collect obstacles for navigation / player collision ---------- */
@@ -1545,6 +1570,7 @@ function buildOffice(opts = {}) {
 
   /* ---------- camera presets & spawn anchors ---------- */
   anchors.views = {
+    building: { pos: [-9, 10, 43], target: [-3, 5.5, 10], roof: true },
     overview: { pos: [0, 30, 27], target: [0, 0, 1], roof: false },
     entrance: { pos: [-11, 1.7, 19], target: [-11, 1.4, 8], roof: true },
     reception: { pos: [-7.5, 2.0, 9.2], target: [-12.5, 1.1, 0], roof: true },
@@ -2114,7 +2140,7 @@ function goView(name) {
 }
 function setRoof(on) { office.setRoof(on); $('#roof').classList.toggle('on', on); }
 const viewBar = $('#views');
-const LABEL = { overview: 'Overview', entrance: 'Entrance', reception: 'Reception', office: 'Workstations', corridor: 'Corridor', boss: 'Boss chamber', meeting: 'Meeting', pantry: 'Tea & pantry' };
+const LABEL = { building: '3-Storey', overview: 'Overview', entrance: 'Entrance', reception: 'Reception', office: 'Workstations', corridor: 'Corridor', boss: 'Boss chamber', meeting: 'Meeting', pantry: 'Tea & pantry' };
 for (const k of Object.keys(views)) { const b = document.createElement('button'); b.textContent = LABEL[k] || k; b.dataset.view = k; b.onclick = () => goView(k); viewBar.appendChild(b); }
 
 /* ---------- walk mode (WASD / arrows + drag-look; touch: left = move, right = look) ---------- */
@@ -2157,12 +2183,14 @@ function stepWalk(dt) {
   if (walk.hunt) {
     const lc = Math.min(l, 1);
     if (lc > 0.001) { fx /= lc; sx /= lc; }
-    const sprint = k.ShiftLeft || k.ShiftRight || walk.joy.length() > 0.96;
-    speed = (lc < 0.02 ? 0 : (sprint ? 5.2 : 3.0) * Math.min(1, lc / 0.25)) * dt;
+    const onRoadW = camera.position.z > 10.5;
+    const vtop = onRoadW ? (walk.runOn ? 8.4 : 4.2) : ((k.ShiftLeft || k.ShiftRight || walk.joy.length() > 0.96) ? 5.2 : 3.0);
+    speed = (lc < 0.02 ? 0 : vtop * Math.min(1, lc / 0.25)) * dt;
   }
+  if (walk.hunt && walk.auto && walk.auto.force) { fx = 0; sx = 0; }
   const sin = Math.sin(walk.yaw), cos = Math.cos(walk.yaw);
   let nx = camera.position.x + (-sin * fx + cos * sx) * speed, nz = camera.position.z + (-cos * fx - sin * sx) * speed;
-  if (walk.hunt && walk.auto && l < 0.1) { // boss runs by himself; joystick/keys override
+  if (walk.hunt && walk.auto && (l < 0.1 || walk.auto.force)) { // boss runs by himself; joystick/keys override
     const dx = walk.auto.x - camera.position.x, dz = walk.auto.z - camera.position.z, d = Math.hypot(dx, dz);
     if (d > 0.05) { const st = Math.min(d, walk.auto.speed * dt); nx += (dx / d) * st; nz += (dz / d) * st; }
   }
@@ -2181,7 +2209,7 @@ function stepWalk(dt) {
   let cx = THREE.MathUtils.clamp(nx, -15.7, 15.7), cz = THREE.MathUtils.clamp(nz, -19, 19);
   if (walk.hunt) {
     if (Math.abs(nx) > 15.7) nz = Math.max(nz, 10.65);
-    cz = THREE.MathUtils.clamp(nz, -19, 35.5);
+    cz = THREE.MathUtils.clamp(nz, -19, 51);
     cx = nz < 10.65 ? THREE.MathUtils.clamp(nx, -15.7, 15.7) : THREE.MathUtils.clamp(nx, -90, 90);
   }
   camera.position.set(cx, 1.65 + Math.sin(performance.now() * 0.008) * (l > 0.1 ? 0.012 : 0), cz);
@@ -2281,7 +2309,7 @@ document.querySelectorAll('#prompt [data-r]').forEach((b) => (b.onclick = () => 
       x += w + 0.5 + R() * 1.2;
     }
   }
-  row(-122, 122, 37.2, -1);                       // across the road
+  row(-122, 122, 53.2, -1);                       // across the road
   row(-122, -19, 10.4, 1); row(19, 122, 10.4, 1); // office side, left and right
   row(-70, 70, -17, 1);                           // behind the office
   for (const [color, geos] of bins) {
@@ -2327,11 +2355,11 @@ const traffic = (() => {
     for (const [m, geos] of by) out.add(new THREE.Mesh(mergeGeometries(geos), m));
     return out;
   }
-  const list = [], LANES = [{ z: 16.3, d: 1, v: 2.2 }, { z: 21.6, d: 1, v: 5.5 }, { z: 27.6, d: -1, v: 5 }, { z: 32.8, d: -1, v: 2.4 }];
+  const list = [], LANES = [{ z: 16.3, d: 1, v: 2.2 }, { z: 21.6, d: 1, v: 5.5 }, { z: 27.0, d: 1, v: 3.6 }, { z: 38.4, d: -1, v: 3.4 }, { z: 43.7, d: -1, v: 5 }, { z: 49.0, d: -1, v: 2.4 }];
   const makers = [[() => rickshaw(0xd3262f), () => rickshaw(0x1565c0), auto], [() => car(0xe8eaed), auto, () => car(0xc0392b)], [() => car(0x2c3e50), auto, () => car(0xf39c12)], [() => rickshaw(0x8e24aa), () => rickshaw(0x00897b), auto]];
   LANES.forEach((ln, i) => {
     for (let k = 0; k < 6; k++) {
-      const g = merged(makers[i][k % 3]()); g.position.set(-100 + k * 33 + i * 9 + Math.random() * 8, 0, ln.z); g.rotation.y = ln.d > 0 ? 0 : Math.PI;
+      const g = merged(makers[i % makers.length][k % 3]()); g.position.set(-100 + k * 33 + i * 9 + Math.random() * 8, 0, ln.z); g.rotation.y = ln.d > 0 ? 0 : Math.PI;
       scene.add(g); list.push({ g, ln, v: ln.v * (0.9 + Math.random() * 0.2) });
     }
   });
@@ -2356,14 +2384,16 @@ const hunt = (() => {
   const clampv = THREE.MathUtils.clamp, TAU2 = Math.PI * 2;
   const wrapA = (a) => { while (a > Math.PI) a -= TAU2; while (a < -Math.PI) a += TAU2; return a; };
   const rnd = (a, b) => a + Math.random() * (b - a);
+  const NAMES = ['Rakib', 'Sajal', 'Sakib', 'Sifat', 'Umar', 'Adib', 'Nazamul', 'Sakil', 'Anik', 'Rony', 'Jawad', 'Rasel', 'Ahad', 'Sanawar', 'Niloy', 'Ifad', 'Nadim', 'Habibulla', 'Riad', 'Panto', 'Kaiser', 'Sahariar'];
+  const pickName = () => NAMES[Math.floor(Math.random() * NAMES.length)];
   const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
   const LOOK0 = { yaw: 0, pitch: 0 };
-  const H = { on: false, over: true, t: 0, left: 180, prod: 100, ammo: 6, mag: 6, reload: 0, cd: 0, tcd: 0, bag: [], nextSlack: 3, speed: 0, hudT: 0, lx: 0, lz: 0, kick: 0, flash: 0, toastT: 0, targets: [], arrowOn: false };
+  const H = { on: false, over: true, t: 0, left: 180, prod: 100, ammo: 6, mag: 6, reload: 0, cd: 0, tcd: 0, bag: [], nextSlack: 3, speed: 0, hudT: 0, lx: 0, lz: 0, kick: 0, flash: 0, toastT: 0, targets: [], arrowOn: false, sp: { st: 'ready', t: 0 }, goHome: false, homeT: 0 };
   let G = { score: 0, fired: 0, caught: 0, bonk: 0, escaped: 0, innocent: 0, shots: 0, hits: 0 };
   const walls = [...office.colliders, ...office.obstacles.filter((o) => o.k === 'r' && o.tall)];
 
   const el = {
-    score: $('#hScore'), time: $('#hTime'), prod: $('#hProd'), sub: $('#hSub'), fire: $('#fireBtn'), thr: $('#throwBtn'), thrN: $('#throwBtn b'),
+    score: $('#hScore'), time: $('#hTime'), prod: $('#hProd'), sub: $('#hSub'), fire: $('#fireBtn'), run: $('#runBtn'), thr: $('#throwBtn'), thrN: $('#throwBtn b'),
     arrow: $('#arrow'), arrI: $('#arrow i'), arrD: $('#arrow span'), start: $('#hstart'), end: $('#hend'), endBody: $('#hendBody'), toast: $('#toast'), quick: $('#quick'),
   };
 
@@ -2454,7 +2484,7 @@ const hunt = (() => {
     ch.root.visible = true; ch.root.scale.copy(s.o.scl); ch.root.position.set(p.x, 0, p.z); ch.root.rotation.set(0, s.rotY, 0);
     ch.sit(0.6 / ch.scale, 0);
     s.chair.position.copy(s.o.cp); s.chair.rotation.y = s.o.cr;
-    s.ctl = null; s.occupied = true; s.run = null; s.down = null; s.scared = 0; s.tm = 0;
+    s.ctl = null; s.occupied = true; s.run = null; s.down = null; s.scared = 0; s.tm = 0; s.nm = null;
   }
   function setSlack(s, on) {
     if (on) { s.activity = Math.random() < 0.55 ? 'phone' : 'sleep'; s.slack = true; s.slackUntil = H.t + rnd(14, 22); }
@@ -2516,7 +2546,7 @@ const hunt = (() => {
   }
   function placeItem(it, i) {
     const near = i < 24;
-    const x = near ? rnd(-30, 30) : rnd(-85, 85), z = near ? rnd(14, 24) : rnd(14, 34);
+    const x = near ? rnd(-30, 30) : rnd(-85, 85), z = near ? rnd(14, 24) : rnd(14, 50);
     it.st = 'ground'; it.g.visible = true; it.ring.visible = true;
     it.g.position.set(x, TYPES[it.type].y, z); it.g.rotation.set(0, rnd(0, TAU2), 0); it.ring.position.set(x, 0.03, z);
   }
@@ -2531,7 +2561,7 @@ const hunt = (() => {
   }
   function landItem(it) {
     const g = it.g; g.position.y = TYPES[it.type].y; g.rotation.x = 0; g.rotation.z = 0;
-    g.position.x = clampv(g.position.x, -90, 90); g.position.z = clampv(g.position.z, -9, 35);
+    g.position.x = clampv(g.position.x, -90, 90); g.position.z = clampv(g.position.z, -9, 50);
     it.st = 'ground'; it.ring.visible = true; it.ring.position.set(g.position.x, 0.03, g.position.z);
   }
   function flyItem(it, dt) {
@@ -2679,26 +2709,44 @@ const hunt = (() => {
     }
     if (pick) startRun(pick);
   }
+  /* ---------- RUN button: 5s fast run, then 3s locked, then again ---------- */
+  function startSprint() {
+    if (!H.on || H.over) return;
+    if (camera.position.z <= ROAD_Z) return;
+    if (H.sp.st !== 'ready') return;
+    H.sp.st = 'run'; H.sp.t = 5; sfx.whoosh(); toast('🔥 RUN! ৫ সেকেন্ড জোরে দৌড়াও');
+  }
+  function sprintTick(dt, road) {
+    const sp = H.sp;
+    if (sp.st === 'run') { sp.t -= dt; if (sp.t <= 0) { sp.st = 'cool'; sp.t = 3; } }
+    else if (sp.st === 'cool') { sp.t -= dt; if (sp.t <= 0) { sp.st = 'ready'; sp.t = 0; sfx.pick(); } }
+    walk.runOn = sp.st === 'run';
+    document.body.classList.toggle('road', road && !H.over);
+    const b = el.run, label = b.lastChild;
+    b.classList.toggle('go', sp.st === 'run'); b.classList.toggle('cool', sp.st === 'cool');
+    label.textContent = sp.st === 'run' ? sp.t.toFixed(1) : sp.st === 'cool' ? '⏳ ' + sp.t.toFixed(1) : 'RUN';
+  }
   function reload() { if (H.reload > 0 || H.ammo === H.mag) return; H.reload = 1.3; sfx.click(); toast('↻ Reload...'); }
 
   /* ------------------------------------------------------------------- outcome */
   function hitPerson(s, how, head = false) {
-    const p = personPos(s), guilty = s.slack || s.ctl === 'run' || s.ctl === 'rise';
+    const p = personPos(s), guilty = s.slack || s.ctl === 'run' || s.ctl === 'rise', nm = s.nm || pickName();
     if (how === 'thrown' && s.ctl === 'run') {
       s.ctl = 'fallen'; s.fallT = 0; G.bonk++; G.score += 10;
-      pop(p.x, 2.0, p.z, 'আউচ! পড়ে গেলাম +10', 'good'); sfx.bonk(); toast('💥 পড়ে গেছে! বস ধরতে যাচ্ছে');
+      pop(p.x, 2.0, p.z, nm + ' পড়ে গেল! +10', 'good'); sfx.bonk(); toast('💥 পড়ে গেছে! বস ধরতে যাচ্ছে');
       return;
     }
     if (guilty) {
       const pts = how === 'shot' ? 25 + (head ? 10 : 0) : 20;
-      G.score += pts; if (how === 'shot') G.fired++; else G.bonk++;
+      G.score += pts;
+      if (how === 'shot') { G.fired++; if (G.fired % 4 === 0 && REACT > 2) { REACT = Math.max(2, REACT - 2); toast('⚡ ' + G.fired + ' জন ছাঁটাই! এখন ফাঁকিবাজকে মারার সময় মাত্র ' + REACT + ' সেকেন্ড'); } } else G.bonk++;
       H.prod = Math.min(100, H.prod + 4);
-      pop(p.x, 2.0, p.z, (head ? '🎯 হেডশট! +' : how === 'shot' ? 'চাকরি শেষ! +' : 'আউচ! +') + pts, 'good');
+      pop(p.x, 2.0, p.z, nm + ' ধরা খাইছে রে!' + (head ? ' 🎯 হেডশট!' : '') + ' +' + pts, 'good');
       sfx.bonk(); if (how === 'shot') sfx.fired();
       knockDown(s, 'fired');
     } else {
       G.innocent++; G.score -= 20;
-      pop(p.x, 2.0, p.z, 'আমি তো কাজ করছিলাম! −20', 'bad', 1.8);
+      pop(p.x, 2.0, p.z, nm + ': আমি তো কাজ করছিলাম! −20', 'bad', 1.8);
       sfx.bad(); knockDown(s, 'innocent');
     }
   }
@@ -2710,11 +2758,12 @@ const hunt = (() => {
   }
   function caught(s) {
     const r = s.run; G.caught++; G.score += 15; H.prod = Math.min(100, H.prod + 4);
-    pop(r.x, 2.0, r.z, 'ধরা পড়লাম! +15', 'good'); sfx.fired();
+    pop(r.x, 2.0, r.z, (s.nm || pickName()) + ' ধরা খাইছে রে! +15', 'good'); sfx.fired();
+    if (!H.over) { H.goHome = true; H.homeT = 0; toast('🏢 ধরা হয়ে গেছে! বস অফিসে ফিরে যাচ্ছে'); }
     s.ctl = 'down'; s.down = { t: 0, kind: 'caught', fall: false, x: r.x, z: r.z, h: r.h, sign: 1, sl: 0 };
   }
   function vanish(s) {
-    s.ctl = 'gone'; s.char.root.visible = false; s.occupied = false; s.slack = false; s.respawn = H.t + 16;
+    s.ctl = 'gone'; s.nm = null; s.char.root.visible = false; s.occupied = false; s.slack = false; s.respawn = H.t + 16;
   }
   function escape(s) {
     G.escaped++; G.score -= 10; H.prod = Math.max(0, H.prod - 6);
@@ -2724,7 +2773,7 @@ const hunt = (() => {
   /* ------------------------------------------------------------------- fleeing */
   function startRun(s) {
     if (s.ctl) return;
-    s.tm = 0;
+    s.tm = 0; s.nm = pickName();
     const sp = standSpot(s); let best = null;
     for (const dx of [13, -11]) {
       const p = nav.findPath(sp.x, sp.z, dx, 8.9); if (!p || !p.length) continue;
@@ -2732,14 +2781,14 @@ const hunt = (() => {
       if (!best || len < best.len) best = { dx, p, len };
     }
     if (!best) { s.scared = brain.time + 5; return; }
-    const dir = best.dx > 0 ? -1 : 1, lane = rnd(17, 31), path = best.p.slice();
+    const dir = best.dx > 0 ? -1 : 1, lane = rnd(17, 47), path = best.p.slice();
     path.push({ x: best.dx, z: 10.8 }, { x: best.dx, z: 12.8 }, { x: best.dx + dir * 4, z: lane }, { x: dir * 130, z: lane });
     const a = seatPos(s);
     s.ctl = 'rise'; s.rise = { t: 0, a, b: sp };
     s.run = { path, exit: best.dx, i: 0, road: best.p.length + 2, v: 1.5, t: 0, x: a.x, z: a.z, h: s.rotY + Math.PI };
     s.char.stand(); kickChair(s, 0.35);
-    pop(a.x, 2.0, a.z, 'বাঁচাও! 😱', 'say', 1.6);
-    toast('🏃 পালাচ্ছে! পিছু পিছু দৌড়াও — স্প্রিন্ট করো!');
+    pop(a.x, 2.0, a.z, s.nm + ': বাঁচাও! 😱', 'say', 2.4);
+    toast('🏃 ' + s.nm + ' পালাচ্ছে! রাস্তায় 🏃 RUN বাটন চাপো!');
   }
   function riseStep(s, dt) {
     const q = s.rise, ch = s.char, r = s.run; q.t += dt; const k = clampv(q.t / 0.3, 0, 1);
@@ -2760,17 +2809,17 @@ const hunt = (() => {
       if (Math.random() < DODGE_CHANCE) {
         let side = (it.vx * rz - it.vz * rx) >= 0 ? 1 : -1;
         const nz = (it.vx / v) * side;
-        if (r.z + nz * 1.6 < 14.2 || r.z + nz * 1.6 > 35) side = -side;
+        if (r.z + nz * 1.6 < 14.2 || r.z + nz * 1.6 > 50) side = -side;
         r.dx = (-it.vz / v) * side; r.dz = (it.vx / v) * side; r.dodge = 0.35;
         pop(r.x, 2.0, r.z, 'মিস! 😜', 'say', 0.9);
       }
     }
-    if (r.dodge > 0) { r.dodge -= dt; r.x += r.dx * 5 * dt; r.z = clampv(r.z + r.dz * 5 * dt, 14.2, 35); }
+    if (r.dodge > 0) { r.dodge -= dt; r.x += r.dx * 5 * dt; r.z = clampv(r.z + r.dz * 5 * dt, 14.2, 50); }
   }
   function runStep(s, dt) {
     const r = s.run, ch = s.char; r.t += dt;
     const indoor = r.z < 10.3 && Math.abs(r.x) < 16, tired = clampv((r.t - 5) / 12, 0, 1);
-    const vmax = (indoor ? 3.8 : 4.6) - (indoor ? 1.8 : 1.0) * tired;
+    const vmax = indoor ? 4.6 - 1.4 * tired : 5.8 - 1.6 * tired; // faster than the boss's normal run: only RUN catches him
     r.v += (vmax - r.v) * Math.min(1, dt * 3);
     const wp = r.path[r.i], tz = wp.z + (r.i >= r.road ? Math.sin(r.t * 2.1 + s.idx) * 1.5 : 0);
     const dx = wp.x - r.x, dz = tz - r.z;
@@ -2782,8 +2831,8 @@ const hunt = (() => {
     ch.update(dt, { pose: 'run', expr: 'scared', speed: r.v, moved: step, turn: 0, look: LOOK0, talk: true, anger: 0 });
     boss.doorUsers.push({ x: r.x, z: r.z });
     const px = camera.position.x - r.x, pz = camera.position.z - r.z, pd = Math.hypot(px, pz);
-    if (!H.over && pd < 1.25 && r.z <= ROAD_Z) { caught(s); return; }
-    if (Math.abs(r.x) > 88 || r.z > 37 || pd > 50) escape(s);
+    if (!H.over && pd < 1.25) { caught(s); return; }
+    if (Math.abs(r.x) > 88 || r.z > 52 || pd > 50) escape(s);
   }
   function fallenStep(s, dt) {
     const r = s.run, ch = s.char; s.fallT += dt;
@@ -2816,8 +2865,9 @@ const hunt = (() => {
     H.lookT = [...walk.ptr.values()].some((p) => p.mode === 'look') ? 1.2 : Math.max(0, (H.lookT || 0) - dt);
     if (H.over) return;
     const cx = camera.position.x, cz = camera.position.z;
+    if (H.goHome) { goHome(dt, cx, cz); return; }
     if (cz > ROAD_Z) { // on the road the player runs the boss
-      if (!H.onRoad && emps.some((s) => s.ctl === 'run' || s.ctl === 'fallen')) { H.onRoad = true; toast('🏃 এবার নিজে দৌড়াও! জয়স্টিক পুরো টানো'); }
+      if (!H.onRoad && emps.some((s) => s.ctl === 'run' || s.ctl === 'fallen')) { H.onRoad = true; toast('🏃 এবার নিজে দৌড়াও! 🏃 RUN বাটন + জয়স্টিক'); }
       return;
     }
     H.onRoad = false;
@@ -2845,6 +2895,22 @@ const hunt = (() => {
     }
   }
 
+  /* after a catch the boss walks back into the office by himself */
+  function goHome(dt, cx, cz) {
+    const hx = -4.4, hz = 8.3; H.homeT += dt;
+    if ((cz <= ROAD_Z && Math.hypot(cx - hx, cz - hz) < 0.8) || H.homeT > 30) { H.goHome = false; walk.auto = null; return; }
+    let goal = { x: hx, z: hz };
+    if (cz > ROAD_Z) { const ex = Math.abs(cx - 13) < Math.abs(cx + 11) ? 13 : -11; goal = Math.abs(cx - ex) < 0.7 ? { x: ex, z: 8.9 } : { x: ex, z: 12 }; }
+    else {
+      const door = [13, -11].find((e) => Math.abs(cx - e) < 0.7 && cz > 8.6);
+      if (door !== undefined) goal = { x: door, z: 8.3 };
+      else { const p = nav.findPath(cx, cz, hx, hz); const w = p && p.find((q) => Math.hypot(q.x - cx, q.z - cz) > 0.35); if (w) goal = w; }
+    }
+    walk.auto = { x: goal.x, z: goal.z, speed: 7.5, force: true };
+    const yaw = Math.atan2(cx - goal.x, cz - goal.z), k = Math.min(1, dt * 5);
+    walk.yaw += wrapA(yaw - walk.yaw) * k; walk.pitch += (-0.05 - walk.pitch) * k;
+  }
+
   /* ----------------------------------------------------------------- game flow */
   function manageSlackers(dt) {
     H.nextSlack -= dt;
@@ -2869,7 +2935,7 @@ const hunt = (() => {
     const out = Object.keys(c).map((k) => TYPES[k].ico + c[k]); return out.length ? out.join(' ') : '—';
   }
   /* ---------- 10-second reaction window ---------- */
-  const REACT = 10.0, SO = new THREE.Vector3(), SD = new THREE.Vector3();
+  let REACT = 10.0; const SO = new THREE.Vector3(), SD = new THREE.Vector3();
   function canSee(s) {
     const p = seatPos(s), f = aimDir(), fx = f.x, fy = f.y, fz = f.z;
     SD.set(p.x - camera.position.x, 0.9 - camera.position.y, p.z - camera.position.z);
@@ -2912,7 +2978,7 @@ const hunt = (() => {
     const n = counts(), m = Math.max(0, Math.ceil(H.left));
     el.score.textContent = '⭐ ' + G.score; el.time.textContent = '⏱ ' + Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
     el.prod.style.width = H.prod + '%'; el.prod.style.background = H.prod > 55 ? '#34d399' : H.prod > 25 ? '#fbbf24' : '#ef4444';
-    el.sub.textContent = '🔫 ' + (H.reload > 0 ? '↻' : H.ammo + '/' + H.mag) + '  ·  😴 ' + n.slack + '  ·  🏃 ' + n.run + '  ·  🎒 ' + bagString();
+    el.sub.textContent = '🔫 ' + (H.reload > 0 ? '↻' : H.ammo + '/' + H.mag) + '  ·  😴 ' + n.slack + '  ·  🏃 ' + n.run + '  ·  🎒 ' + bagString() + '  ·  ⚡' + REACT + 's';
     const top = H.bag[H.bag.length - 1];
     el.thr.classList.toggle('dim', !top); el.thrN.textContent = H.bag.length; el.thr.firstChild.textContent = top ? TYPES[top.type].ico : '🧱';
     // arrow to nearest lazy guy (runners first)
@@ -2940,6 +3006,7 @@ const hunt = (() => {
     camera.position.set(-4.4, 1.65, 8.3); walk.yaw = -Math.PI / 2; walk.pitch = 0; walk.joy.set(0, 0);
     G = { score: 0, fired: 0, caught: 0, bonk: 0, escaped: 0, innocent: 0, shots: 0, hits: 0 };
     Object.assign(H, { on: true, over: false, t: 0, left: 180, prod: 100, ammo: 6, reload: 0, cd: 0, tcd: 0, nextSlack: 2.5, speed: 0, kick: 0, flash: 0, hudT: 0, lx: camera.position.x, lz: camera.position.z });
+    REACT = 10; H.sp = { st: 'ready', t: 0 }; H.goHome = false; H.homeT = 0; walk.runOn = false;
     walk.auto = null; resetWorld(); itemRoot.visible = true; gun.visible = true;
     toast('তুমি BOSS! ফাঁকিবাজ খোঁজো — দেখলেই ১০ সেকেন্ড, গুলি করো!'); hud(true);
   }
@@ -2957,7 +3024,7 @@ const hunt = (() => {
   }
   function cleanup() {
     if (!H.on && !walk.hunt) return;
-    H.on = false; H.over = true; walk.hunt = false; walk.auto = null; document.body.classList.remove('hunt');
+    H.on = false; H.over = true; walk.hunt = false; walk.auto = null; walk.runOn = false; H.goHome = false; document.body.classList.remove('hunt', 'road');
     el.start.classList.remove('show'); el.end.classList.remove('show'); el.toast.classList.remove('on'); el.arrow.classList.remove('on'); el.quick.classList.remove('on'); clearPops();
     boss.setHunting(false); gun.visible = false; itemRoot.visible = false; flash.visible = false;
     for (const t of tracers) t.m.visible = false; for (const sp of sparks) sp.m.visible = false;
@@ -2998,7 +3065,7 @@ const hunt = (() => {
     }
     updateItems(dt, t);
     chase(dt);
-    const road = camera.position.z > ROAD_Z; gun.visible = !road; el.fire.style.opacity = road ? 0.3 : 1;
+    const road = camera.position.z > ROAD_Z; gun.visible = !road; el.fire.style.opacity = road ? 0.3 : 1; sprintTick(dt, road);
     for (const tr of tracers) if (tr.life > 0) { tr.life -= dt; tr.m.material.opacity = Math.max(0, tr.life / 0.08) * 0.9; if (tr.life <= 0) tr.m.visible = false; }
     for (const sp of sparks) if (sp.life > 0) { sp.life -= dt; sp.m.scale.setScalar(0.6 + (0.18 - sp.life) * 4); sp.m.material.opacity = Math.max(0, sp.life / 0.18) * 0.9; if (sp.life <= 0) sp.m.visible = false; }
     updatePops(dt); hud(false);
@@ -3006,13 +3073,13 @@ const hunt = (() => {
 
   /* -------------------------------------------------------------------- inputs */
   const press = (b, fn) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(); });
-  press(el.fire, fire); press(el.thr, doThrow);
+  press(el.fire, fire); press(el.thr, doThrow); press(el.run, startSprint);
   $('#hunt').onclick = openIntro;
   $('#hGo').onclick = begin; $('#hCancel').onclick = closeIntro;
   $('#hAgain').onclick = begin; $('#hQuit').onclick = stop; $('#hExit').onclick = stop;
   addEventListener('keydown', (e) => {
     if (!H.on) return;
-    if (e.code === 'Space') { e.preventDefault(); fire(); } else if (e.code === 'KeyF') doThrow(); else if (e.code === 'KeyR') reload();
+    if (e.code === 'Space') { e.preventDefault(); fire(); } else if (e.code === 'KeyF') doThrow(); else if (e.code === 'KeyR') reload(); else if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && !e.repeat) startSprint();
   });
   const tapRec = new Map();
   canvas.addEventListener('pointerdown', (e) => { if (H.on && e.pointerType === 'mouse') tapRec.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now() }); });
@@ -3037,9 +3104,9 @@ function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h
 addEventListener('resize', resize); resize();
 
 /* ---------- start ---------- */
-const v0 = views.overview;
-camera.position.set(...v0.pos); controls.target.set(...v0.target); setRoof(false);
-$('[data-view="overview"]').classList.add('on');
+const v0 = views.building;
+camera.position.set(...v0.pos); controls.target.set(...v0.target); setRoof(true);
+$('[data-view="building"]').classList.add('on');
 const clock = new THREE.Clock();
 /* auto quality: lower the render resolution when the device can't keep up */
 const perf = { frame: 0, n: 0, since: performance.now(), dpr: DPR_MAX };
